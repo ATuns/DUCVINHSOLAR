@@ -59,10 +59,16 @@ export interface ComboProductSelection {
   quantity: number;
 }
 
+export interface ComboCategoryItem {
+  id: string;
+  label: string;
+  shortLabel?: string;
+}
+
 export interface ProjectItem {
   id: string;
   title: string;
-  category: 'residential' | 'commercial' | 'hybrid' | 'lighting' | 'saving';
+  category: string;
   capacity: string;
   location: string;
   completionDate: string;
@@ -90,6 +96,7 @@ export interface CompanyInfo {
   email: string;
   workingHours: string;
   aboutText: string;
+  comboCategories?: ComboCategoryItem[];
 }
 
 export interface CustomerInquiry {

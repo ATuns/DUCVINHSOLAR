@@ -145,6 +145,10 @@ export const AdminModal: React.FC = () => {
     addProject,
     updateProject,
     deleteProject,
+    comboCategories,
+    addComboCategory,
+    updateComboCategory,
+    deleteComboCategory,
     addBlogPost,
     updateBlogPost,
     deleteBlogPost,
@@ -207,7 +211,9 @@ export const AdminModal: React.FC = () => {
   const [editingProject, setEditingProject] = useState<ProjectItem | null>(null);
   const [isAddingProject, setIsAddingProject] = useState(false);
   const [projTitle, setProjTitle] = useState('');
-  const [projCategory, setProjCategory] = useState<ProjectItem['category']>('residential');
+  const [projCategory, setProjCategory] = useState<ProjectItem['category']>(
+    comboCategories[0]?.id || 'residential'
+  );
   const [projCapacity, setProjCapacity] = useState('');
   const [projLocation, setProjLocation] = useState('');
   const [projDate, setProjDate] = useState('');
@@ -218,6 +224,11 @@ export const AdminModal: React.FC = () => {
   const [projComboProducts, setProjComboProducts] = useState<ComboProductSelection[]>([]);
   const [comboPickerSearch, setComboPickerSearch] = useState('');
   const [comboPickerCategory, setComboPickerCategory] = useState<string>('all');
+
+  // Combo Category Management States in Admin Modal
+  const [newComboCatLabel, setNewComboCatLabel] = useState('');
+  const [editingComboCatId, setEditingComboCatId] = useState<string | null>(null);
+  const [editingComboCatLabel, setEditingComboCatLabel] = useState('');
 
   // Blog Management Form States
   const [editingBlog, setEditingBlog] = useState<BlogPost | null>(null);
@@ -457,7 +468,7 @@ export const AdminModal: React.FC = () => {
     setEditingProject(null);
     setIsAddingProject(true);
     setProjTitle('');
-    setProjCategory('residential');
+    setProjCategory(comboCategories[0]?.id || 'residential');
     setProjCapacity('6 kWp + Pin 5.12kWh');
     setProjLocation('Phù hợp hóa đơn điện 2 - 4 triệu/tháng');
     setProjDate('Bảo hành chính hãng tới 12 năm');
@@ -2522,22 +2533,23 @@ export const AdminModal: React.FC = () => {
 
                           <div>
                             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                              Phân Loại Combo
+                              Loại Combo
                             </label>
                             <select
                               value={projCategory}
-                              onChange={(e) => setProjCategory(e.target.value as ProjectItem['category'])}
+                              onChange={(e) => setProjCategory(e.target.value)}
                               className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 rounded-md"
                             >
-                              <option value="residential">Combo Hộ Gia Đình</option>
-                              <option value="hybrid">Combo Lưu Trữ Hybrid</option>
-                              <option value="commercial">Combo Nhà Xưởng &amp; C&amp;I</option>
-                              <option value="lighting">Combo Chiếu Sáng Solar</option>
+                              {comboCategories.map((cat) => (
+                                <option key={cat.id} value={cat.id}>
+                                  {cat.label}
+                                </option>
+                              ))}
                             </select>
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                           <div>
                             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">
                               Công Suất / Cấu Hình
@@ -2573,19 +2585,6 @@ export const AdminModal: React.FC = () => {
                               value={projDate}
                               onChange={(e) => setProjDate(e.target.value)}
                               placeholder="VD: Bảo hành tới 12 năm"
-                              className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 rounded-md"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                              Hiệu Quả Tiết Kiệm Điện
-                            </label>
-                            <input
-                              type="text"
-                              value={projSaving}
-                              onChange={(e) => setProjSaving(e.target.value)}
-                              placeholder="VD: Tiết kiệm ~3 triệu/tháng"
                               className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 rounded-md"
                             />
                           </div>
@@ -2821,6 +2820,138 @@ export const AdminModal: React.FC = () => {
                     </div>
                   ) : (
                     <div>
+                      {/* QUẢN LÝ CÁC LOẠI COMBO LẮP ĐẶT */}
+                      <div className="mb-6 p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div>
+                            <h3 className="text-xs font-black text-slate-900 uppercase flex items-center gap-1.5">
+                              <Layers className="w-4 h-4 text-amber-600" />
+                              QUẢN LÝ CÁC LOẠI COMBO LẮP ĐẶT ({comboCategories.length} loại)
+                            </h3>
+                            <p className="text-[11px] text-slate-600 mt-0.5">
+                              Thêm loại Combo mới, bấm biểu tượng bút để đổi tên hoặc xóa các loại Combo hiển thị trên bộ lọc trang Combo lắp đặt:
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          <input
+                            type="text"
+                            value={newComboCatLabel}
+                            onChange={(e) => setNewComboCatLabel(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                if (!newComboCatLabel.trim()) return;
+                                addComboCategory(newComboCatLabel.trim());
+                                showNotice(`Đã thêm loại Combo "${newComboCatLabel.trim()}"!`);
+                                setNewComboCatLabel('');
+                              }
+                            }}
+                            placeholder="Nhập tên loại Combo mới (VD: Combo Bơm Nước Solar, Combo Hòa Lưới...)"
+                            className="flex-1 min-w-[240px] px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:border-amber-500 focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!newComboCatLabel.trim()) return;
+                              addComboCategory(newComboCatLabel.trim());
+                              showNotice(`Đã thêm loại Combo "${newComboCatLabel.trim()}"!`);
+                              setNewComboCatLabel('');
+                            }}
+                            className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-lg shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Thêm Loại Combo</span>
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                          {comboCategories.map((cat) => {
+                            const countInCat = projects.filter((p) => p.category === cat.id).length;
+                            return (
+                              <div
+                                key={cat.id}
+                                className="p-2.5 rounded-lg bg-white border border-amber-200/90 flex items-center justify-between gap-2 shadow-2xs"
+                              >
+                                {editingComboCatId === cat.id ? (
+                                  <div className="flex items-center gap-1.5 flex-1">
+                                    <input
+                                      type="text"
+                                      value={editingComboCatLabel}
+                                      onChange={(e) => setEditingComboCatLabel(e.target.value)}
+                                      className="flex-1 min-w-0 px-2 py-1 text-xs border border-amber-400 rounded focus:outline-none"
+                                      autoFocus
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (editingComboCatLabel.trim()) {
+                                          updateComboCategory(cat.id, {
+                                            label: editingComboCatLabel.trim(),
+                                            shortLabel: editingComboCatLabel.trim()
+                                          });
+                                          showNotice(`Đã đổi tên thành "${editingComboCatLabel.trim()}"!`);
+                                        }
+                                        setEditingComboCatId(null);
+                                      }}
+                                      className="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold rounded cursor-pointer"
+                                    >
+                                      Lưu
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingComboCatId(null)}
+                                      className="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold rounded cursor-pointer"
+                                    >
+                                      Hủy
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <>
+                                    <div className="min-w-0 flex-1">
+                                      <div className="text-xs font-bold text-slate-900 truncate">
+                                        {cat.label}
+                                      </div>
+                                      <div className="text-[10px] text-slate-500">
+                                        {countInCat} gói Combo
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setEditingComboCatId(cat.id);
+                                          setEditingComboCatLabel(cat.label);
+                                        }}
+                                        className="p-1.5 rounded text-sky-700 hover:bg-sky-50 transition-colors cursor-pointer"
+                                        title="Sửa tên loại Combo"
+                                      >
+                                        <Edit2 className="w-3.5 h-3.5" />
+                                      </button>
+                                      {comboCategories.length > 1 && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            deleteComboCategory(cat.id, () => {
+                                              showNotice(`Đã xóa loại Combo "${cat.label}"!`);
+                                            })
+                                          }
+                                          className="p-1.5 rounded text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                          title="Xóa loại Combo"
+                                        >
+                                          <Trash2 className="w-3.5 h-3.5" />
+                                        </button>
+                                      )}
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                         <div>
                           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">

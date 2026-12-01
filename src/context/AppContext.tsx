@@ -6,7 +6,8 @@ import {
   CustomerInquiry,
   CategoryItem,
   BrandItem,
-  BlogPost
+  BlogPost,
+  ComboCategoryItem
 } from '../types';
 import {
   INITIAL_PRODUCTS,
@@ -14,7 +15,8 @@ import {
   INITIAL_COMPANY_INFO,
   INITIAL_CATEGORIES,
   INITIAL_BRANDS,
-  INITIAL_BLOG_POSTS
+  INITIAL_BLOG_POSTS,
+  INITIAL_COMBO_CATEGORIES
 } from '../data/initialData';
 import {
   MAIN_SITE_ROUTES,
@@ -46,6 +48,7 @@ interface AppContextType {
   categories: CategoryItem[];
   brands: BrandItem[];
   projects: ProjectItem[];
+  comboCategories: ComboCategoryItem[];
   blogPosts: BlogPost[];
   companyInfo: CompanyInfo;
   inquiries: CustomerInquiry[];
@@ -121,10 +124,13 @@ interface AppContextType {
     productId: string
   ) => Promise<{ ok: boolean; pinnedPosition?: number; message: string }>;
 
-  // Project Management
+  // Project / Combo Management
   addProject: (proj: Omit<ProjectItem, 'id'>) => void;
   updateProject: (id: string, proj: Partial<ProjectItem>) => void;
   deleteProject: (id: string, onConfirmed?: () => void) => void;
+  addComboCategory: (label: string, shortLabel?: string) => ComboCategoryItem;
+  updateComboCategory: (id: string, updates: Partial<ComboCategoryItem>) => void;
+  deleteComboCategory: (id: string, onConfirmed?: () => void) => void;
 
   // Blog Management
   addBlogPost: (post: Omit<BlogPost, 'id'>) => void;
@@ -323,12 +329,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         warehouseMapUrl: parsed?.warehouseMapUrl || INITIAL_COMPANY_INFO.warehouseMapUrl,
         affiliatedUnits: Array.isArray(parsed?.affiliatedUnits)
           ? parsed.affiliatedUnits
-          : INITIAL_COMPANY_INFO.affiliatedUnits
+          : INITIAL_COMPANY_INFO.affiliatedUnits,
+        comboCategories:
+          Array.isArray(parsed?.comboCategories) && parsed.comboCategories.length > 0
+            ? parsed.comboCategories
+            : INITIAL_COMBO_CATEGORIES
       };
     } catch {
       return INITIAL_COMPANY_INFO;
     }
   });
+
+  const comboCategories: ComboCategoryItem[] =
+    Array.isArray(companyInfo.comboCategories) && companyInfo.comboCategories.length > 0
+      ? companyInfo.comboCategories
+      : INITIAL_COMBO_CATEGORIES;
 
   // Load initial inquiries
   const [inquiries, setInquiries] = useState<CustomerInquiry[]>(() => {
@@ -966,7 +981,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             setInquiries(blobData.inquiries);
           }
           if (blobData.companyInfo) {
-            setCompanyInfo((prev) => ({ ...prev, ...blobData.companyInfo }));
+            setCompanyInfo((prev) => ({
+              ...prev,
+              ...blobData.companyInfo,
+              comboCategories:
+                Array.isArray(blobData.companyInfo.comboCategories) &&
+                blobData.companyInfo.comboCategories.length > 0
+                  ? blobData.companyInfo.comboCategories
+                  : prev.comboCategories || INITIAL_COMBO_CATEGORIES
+            }));
           }
         }
       } catch (err) {
@@ -1572,6 +1595,77 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
   };
 
+  // Combo Category Operations (persisted inside companyInfo.comboCategories)
+  const addComboCategory = (label: string, shortLabel?: string): ComboCategoryItem => {
+    const cleanLabel = label.trim();
+    const cleanShort = (shortLabel || cleanLabel).trim();
+    const slugBase = toUrlSlug(cleanLabel) || `combo-cat-${Date.now()}`;
+    const existingIds = new Set(comboCategories.map((c) => c.id));
+    let id = slugBase;
+    let counter = 2;
+    while (existingIds.has(id)) {
+      id = `${slugBase}-${counter}`;
+      counter += 1;
+    }
+    const newCat: ComboCategoryItem = {
+      id,
+      label: cleanLabel,
+      shortLabel: cleanShort
+    };
+    const nextList = [...comboCategories, newCat];
+    updateCompanyInfo({ comboCategories: nextList });
+    return newCat;
+  };
+
+  const updateComboCategory = (id: string, updates: Partial<ComboCategoryItem>) => {
+    const nextList = comboCategories.map((cat) =>
+      cat.id === id
+        ? {
+            ...cat,
+            ...updates,
+            label: updates.label !== undefined ? updates.label.trim() : cat.label,
+            shortLabel:
+              updates.shortLabel !== undefined
+                ? updates.shortLabel.trim()
+                : updates.label !== undefined
+                ? updates.label.trim()
+                : cat.shortLabel
+          }
+        : cat
+    );
+    updateCompanyInfo({ comboCategories: nextList });
+  };
+
+  const deleteComboCategory = (id: string, onConfirmed?: () => void) => {
+    if (comboCategories.length <= 1) {
+      requestConfirm(
+        'Hệ thống cần giữ lại ít nhất 1 loại Combo mặc định.',
+        () => {},
+        'Không thể xóa'
+      );
+      return;
+    }
+    const target = comboCategories.find((c) => c.id === id);
+    const catLabel = target ? `"${target.label}"` : 'loại Combo này';
+    requestConfirm(
+      `Bạn chắc chắn muốn xóa loại Combo ${catLabel}? Các gói Combo thuộc loại này sẽ tự động chuyển sang loại đầu tiên trong danh sách.`,
+      () => {
+        const nextList = comboCategories.filter((c) => c.id !== id);
+        const fallbackId = nextList[0]?.id || 'residential';
+        updateCompanyInfo({ comboCategories: nextList });
+
+        // Reassign any projects using the deleted category
+        projects.forEach((p) => {
+          if (p.category === id) {
+            updateProject(p.id, { category: fallbackId });
+          }
+        });
+
+        if (onConfirmed) onConfirmed();
+      }
+    );
+  };
+
   // Blog Post Operations
   const addBlogPost = (postData: Omit<BlogPost, 'id'>) => {
     const cleanImages = Array.isArray(postData.images)
@@ -2144,6 +2238,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         categories,
         brands,
         projects,
+        comboCategories,
         blogPosts,
         companyInfo,
         inquiries,
@@ -2200,6 +2295,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addProject,
         updateProject,
         deleteProject,
+        addComboCategory,
+        updateComboCategory,
+        deleteComboCategory,
         addBlogPost,
         updateBlogPost,
         deleteBlogPost,

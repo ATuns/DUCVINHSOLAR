@@ -1,4 +1,11 @@
-import { Product, ProjectItem, CompanyInfo, CategoryItem, BrandItem, BlogPost } from '../types';
+import { Product, ProjectItem, CompanyInfo, CategoryItem, BrandItem, BlogPost, ComboCategoryItem } from '../types';
+
+export const INITIAL_COMBO_CATEGORIES: ComboCategoryItem[] = [
+  { id: 'residential', label: 'Combo Hộ Gia Đình', shortLabel: 'Hộ gia đình' },
+  { id: 'hybrid', label: 'Combo Lưu Trữ Hybrid', shortLabel: 'Lưu trữ Hybrid' },
+  { id: 'commercial', label: 'Combo Nhà Xưởng & C&I', shortLabel: 'Nhà xưởng & C&I' },
+  { id: 'lighting', label: 'Combo Chiếu Sáng Solar', shortLabel: 'Chiếu sáng Solar' }
+];
 
 export const INITIAL_CATEGORIES: CategoryItem[] = [
   {
@@ -69,7 +76,8 @@ export const INITIAL_COMPANY_INFO: CompanyInfo = {
   hotlineZalo: '0938288876',
   email: 'ducvinhsolar@gmail.com',
   workingHours: '07:30 - 18:30 (Tất cả các ngày trong tuần)',
-  aboutText: 'Đức Vinh Solar tự hào là đơn vị uy tín hàng đầu tại TP. Hồ Chí Minh chuyên tư vấn, thiết kế, phân phối và thi công các hệ thống điện năng lượng mặt trời dân dụng, thương mại và thiết bị tiết kiệm điện năng công nghệ cao. Với đội ngũ kỹ sư giàu kinh nghiệm, chúng tôi cam kết mang lại giải pháp năng lượng xanh bền vững, tối ưu chi phí tiền điện tối đa cho gia đình và doanh nghiệp.'
+  aboutText: 'Đức Vinh Solar tự hào là đơn vị uy tín hàng đầu tại TP. Hồ Chí Minh chuyên tư vấn, thiết kế, phân phối và thi công các hệ thống điện năng lượng mặt trời dân dụng, thương mại và thiết bị tiết kiệm điện năng công nghệ cao. Với đội ngũ kỹ sư giàu kinh nghiệm, chúng tôi cam kết mang lại giải pháp năng lượng xanh bền vững, tối ưu chi phí tiền điện tối đa cho gia đình và doanh nghiệp.',
+  comboCategories: INITIAL_COMBO_CATEGORIES
 };
 
 export const INITIAL_PRODUCTS: Product[] = [

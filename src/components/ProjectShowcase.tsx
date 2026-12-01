@@ -198,6 +198,7 @@ export const ProjectIllustration: React.FC<{
 export const ProjectShowcase: React.FC = () => {
   const {
     projects,
+    comboCategories,
     products,
     categories,
     selectedProject,
@@ -205,6 +206,9 @@ export const ProjectShowcase: React.FC = () => {
     addProject,
     updateProject,
     deleteProject,
+    addComboCategory,
+    updateComboCategory,
+    deleteComboCategory,
     openProjectPage,
     openProductPage,
     companyInfo
@@ -222,7 +226,9 @@ export const ProjectShowcase: React.FC = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProjId, setEditingProjId] = useState<string | null>(null);
   const [projTitle, setProjTitle] = useState('');
-  const [projCategory, setProjCategory] = useState<ProjectItem['category']>('residential');
+  const [projCategory, setProjCategory] = useState<string>(
+    comboCategories[0]?.id || 'residential'
+  );
   const [projCapacity, setProjCapacity] = useState('');
   const [projLocation, setProjLocation] = useState('');
   const [projDate, setProjDate] = useState('');
@@ -232,6 +238,12 @@ export const ProjectShowcase: React.FC = () => {
   const [projImages, setProjImages] = useState<string[]>([]);
   const [projSvgType, setProjSvgType] = useState<ProjectItem['svgType']>('rooftop');
   const [projComboProducts, setProjComboProducts] = useState<ComboProductSelection[]>([]);
+
+  // Inline Combo Category quick management state
+  const [isManagingComboCats, setIsManagingComboCats] = useState(false);
+  const [newComboCatLabel, setNewComboCatLabel] = useState('');
+  const [editingComboCatId, setEditingComboCatId] = useState<string | null>(null);
+  const [editingComboCatLabel, setEditingComboCatLabel] = useState('');
 
   // Product picker filter state inside Combo Form
   const [pickerSearch, setPickerSearch] = useState('');
@@ -302,6 +314,8 @@ export const ProjectShowcase: React.FC = () => {
   }, [products, pickerSearch, pickerCategory]);
 
   const getCategoryLabel = (cat: ProjectItem['category']) => {
+    const found = comboCategories.find((c) => c.id === cat);
+    if (found) return found.label;
     switch (cat) {
       case 'residential':
         return 'Combo hộ gia đình';
@@ -310,8 +324,9 @@ export const ProjectShowcase: React.FC = () => {
       case 'hybrid':
         return 'Combo lưu trữ Hybrid';
       case 'lighting':
-      default:
         return 'Combo chiếu sáng Solar';
+      default:
+        return cat || 'Combo lắp đặt';
     }
   };
 
@@ -319,7 +334,7 @@ export const ProjectShowcase: React.FC = () => {
     setIsFormOpen(false);
     setEditingProjId(null);
     setProjTitle('');
-    setProjCategory('residential');
+    setProjCategory(comboCategories[0]?.id || 'residential');
     setProjCapacity('');
     setProjLocation('');
     setProjDate('');
@@ -465,20 +480,130 @@ export const ProjectShowcase: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Phân loại Combo
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-xs font-bold text-slate-700">
+                Loại Combo
+              </label>
+              <button
+                type="button"
+                onClick={() => setIsManagingComboCats((prev) => !prev)}
+                className="text-[11px] font-bold text-amber-600 hover:text-amber-700 underline cursor-pointer"
+              >
+                {isManagingComboCats ? 'Đóng quản lý loại' : '+ Quản lý loại Combo'}
+              </button>
+            </div>
             <select
               value={projCategory}
-              onChange={(e) => setProjCategory(e.target.value as ProjectItem['category'])}
+              onChange={(e) => setProjCategory(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-amber-500 focus:outline-none"
             >
-              <option value="residential">Combo hộ gia đình</option>
-              <option value="hybrid">Combo lưu trữ Hybrid</option>
-              <option value="commercial">Combo nhà xưởng &amp; C&amp;I</option>
-              <option value="lighting">Combo chiếu sáng Solar</option>
+              {comboCategories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.label}
+                </option>
+              ))}
             </select>
           </div>
+
+          {isManagingComboCats && (
+            <div className="sm:col-span-2 lg:col-span-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-black text-slate-800 uppercase">
+                  QUẢN LÝ CÁC LOẠI COMBO ({comboCategories.length})
+                </h4>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  value={newComboCatLabel}
+                  onChange={(e) => setNewComboCatLabel(e.target.value)}
+                  placeholder="Nhập tên loại Combo mới (VD: Combo Bơm Nước Solar)..."
+                  className="flex-1 min-w-[220px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs focus:border-amber-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!newComboCatLabel.trim()) return;
+                    const created = addComboCategory(newComboCatLabel.trim());
+                    setProjCategory(created.id);
+                    setNewComboCatLabel('');
+                  }}
+                  className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer flex items-center gap-1"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Thêm loại mới
+                </button>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-2">
+                {comboCategories.map((cat) => (
+                  <div
+                    key={cat.id}
+                    className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs"
+                  >
+                    {editingComboCatId === cat.id ? (
+                      <div className="flex items-center gap-1.5 flex-1">
+                        <input
+                          type="text"
+                          value={editingComboCatLabel}
+                          onChange={(e) => setEditingComboCatLabel(e.target.value)}
+                          className="flex-1 px-2 py-1 rounded border border-amber-400 text-xs focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (editingComboCatLabel.trim()) {
+                              updateComboCategory(cat.id, {
+                                label: editingComboCatLabel.trim(),
+                                shortLabel: editingComboCatLabel.trim()
+                              });
+                            }
+                            setEditingComboCatId(null);
+                          }}
+                          className="px-2 py-1 rounded bg-emerald-600 text-white font-bold text-[11px] cursor-pointer"
+                        >
+                          Lưu
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingComboCatId(null)}
+                          className="px-2 py-1 rounded bg-slate-200 text-slate-700 font-bold text-[11px] cursor-pointer"
+                        >
+                          Hủy
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <span className="font-bold text-slate-800 truncate">{cat.label}</span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingComboCatId(cat.id);
+                              setEditingComboCatLabel(cat.label);
+                            }}
+                            className="p-1 rounded text-slate-500 hover:text-amber-600 hover:bg-amber-50 cursor-pointer"
+                            title="Đổi tên loại Combo"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          {comboCategories.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => deleteComboCategory(cat.id)}
+                              className="p-1 rounded text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                              title="Xóa loại Combo"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
               Công suất / Cấu hình chính
@@ -1278,10 +1403,23 @@ export const ProjectShowcase: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             {[
               { id: 'all', label: 'Tất cả Combo', icon: <Sun className="w-3.5 h-3.5" /> },
-              { id: 'residential', label: 'Hộ gia đình', icon: <Home className="w-3.5 h-3.5" /> },
-              { id: 'hybrid', label: 'Lưu trữ Hybrid', icon: <Zap className="w-3.5 h-3.5" /> },
-              { id: 'commercial', label: 'Nhà xưởng & C&I', icon: <Building2 className="w-3.5 h-3.5" /> },
-              { id: 'lighting', label: 'Chiếu sáng Solar', icon: <ShieldCheck className="w-3.5 h-3.5" /> }
+              ...comboCategories.map((cat) => {
+                const icon =
+                  cat.id === 'residential' ? (
+                    <Home className="w-3.5 h-3.5" />
+                  ) : cat.id === 'hybrid' ? (
+                    <Zap className="w-3.5 h-3.5" />
+                  ) : cat.id === 'commercial' ? (
+                    <Building2 className="w-3.5 h-3.5" />
+                  ) : (
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                  );
+                return {
+                  id: cat.id,
+                  label: cat.shortLabel || cat.label,
+                  icon
+                };
+              })
             ].map((tab) => (
               <button
                 key={tab.id}
