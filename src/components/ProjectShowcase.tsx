@@ -70,11 +70,11 @@ export const ProjectIllustration: React.FC<{
         />
         <div className="absolute inset-0 bg-slate-950/15 pointer-events-none" />
 
-        {/* Foreground full image fitted neatly inside the frame */}
+        {/* Foreground full image with feathered edges blending into the 30% blurred backdrop */}
         <img
           src={currentSrc}
           alt={title || 'Hình ảnh combo lắp đặt Đức Vinh Solar'}
-          className="relative z-10 w-full h-full object-contain object-center p-1.5 transition-transform duration-500 group-hover:scale-[1.02]"
+          className="relative z-10 max-w-full max-h-full w-auto h-auto object-contain object-center combo-feathered-edge transition-transform duration-500 group-hover:scale-[1.02]"
           onError={() => setFailedSet((prev) => ({ ...prev, [safeIdx]: true }))}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent pointer-events-none z-10" />
@@ -866,11 +866,11 @@ export const ProjectShowcase: React.FC = () => {
                     />
                     <div className="absolute inset-0 bg-slate-950/15 pointer-events-none" />
 
-                    {/* Foreground full image fitted cleanly inside frame */}
+                    {/* Foreground full image with feathered edges blending into the 30% blurred backdrop */}
                     <img
                       src={currentImage}
                       alt={selectedProject.title}
-                      className="relative z-10 w-full h-full object-contain object-center p-2 sm:p-4 transition-transform duration-500 group-hover/heroimg:scale-[1.01]"
+                      className="relative z-10 max-w-full max-h-full w-auto h-auto object-contain object-center combo-feathered-edge transition-transform duration-500 group-hover/heroimg:scale-[1.01]"
                     />
                     <button
                       type="button"
