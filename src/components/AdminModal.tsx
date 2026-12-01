@@ -8,6 +8,7 @@ import {
   BrandItem,
   CategoryIconName,
   ProjectItem,
+  ComboProductSelection,
   BlogPost
 } from '../types';
 import { MultiImageInput } from './MultiImageInput';
@@ -202,7 +203,7 @@ export const AdminModal: React.FC = () => {
     'Công suất: 580 Wp\nHiệu suất: 22.5%\nChuẩn bảo vệ: IP68'
   );
 
-  // Project Management Form States
+  // Combo / Project Management Form States
   const [editingProject, setEditingProject] = useState<ProjectItem | null>(null);
   const [isAddingProject, setIsAddingProject] = useState(false);
   const [projTitle, setProjTitle] = useState('');
@@ -214,6 +215,9 @@ export const AdminModal: React.FC = () => {
   const [projDesc, setProjDesc] = useState('');
   const [projEquipmentText, setProjEquipmentText] = useState('');
   const [projImages, setProjImages] = useState<string[]>([]);
+  const [projComboProducts, setProjComboProducts] = useState<ComboProductSelection[]>([]);
+  const [comboPickerSearch, setComboPickerSearch] = useState('');
+  const [comboPickerCategory, setComboPickerCategory] = useState<string>('all');
 
   // Blog Management Form States
   const [editingBlog, setEditingBlog] = useState<BlogPost | null>(null);
@@ -448,19 +452,22 @@ export const AdminModal: React.FC = () => {
     }
   };
 
-  // Project CRUD Handlers in Admin Modal
+  // Combo CRUD Handlers in Admin Modal
   const handleOpenAddProjectModal = () => {
     setEditingProject(null);
     setIsAddingProject(true);
     setProjTitle('');
     setProjCategory('residential');
-    setProjCapacity('10 kWp');
-    setProjLocation('TP. Hồ Chí Minh');
-    setProjDate(`Tháng ${new Date().getMonth() + 1}/${new Date().getFullYear()}`);
-    setProjSaving('Tiết kiệm ~4.500.000đ/tháng');
+    setProjCapacity('6 kWp + Pin 5.12kWh');
+    setProjLocation('Phù hợp hóa đơn điện 2 - 4 triệu/tháng');
+    setProjDate('Bảo hành chính hãng tới 12 năm');
+    setProjSaving('Giảm 70 - 85% hóa đơn tiền điện (~2.5 - 3.5 triệu/tháng)');
     setProjDesc('');
-    setProjEquipmentText('18 Tấm pin Longi 580W\n01 Biến tần Hybrid Deye 10kW\n01 Pin lưu trữ Lithium 10.24kWh');
+    setProjEquipmentText('Khung ray nhôm Anode AL6005-T5\nTủ điện Hybrid DC/AC tích hợp ATS\nDây cáp DC Solar 4.0mm² & đầu nối MC4');
     setProjImages([]);
+    setProjComboProducts([]);
+    setComboPickerSearch('');
+    setComboPickerCategory('all');
   };
 
   const handleOpenEditProjectModal = (proj: ProjectItem) => {
@@ -480,6 +487,41 @@ export const AdminModal: React.FC = () => {
       ? [proj.imageUrl]
       : [];
     setProjImages(existingImgs);
+    setProjComboProducts(
+      Array.isArray(proj.comboProducts)
+        ? proj.comboProducts.map((cp) => ({
+            productId: cp.productId,
+            quantity: Math.max(1, Number(cp.quantity) || 1)
+          }))
+        : []
+    );
+    setComboPickerSearch('');
+    setComboPickerCategory('all');
+  };
+
+  const handleAddProductToModalCombo = (productId: string) => {
+    setProjComboProducts((prev) => {
+      const existing = prev.find((item) => item.productId === productId);
+      if (existing) {
+        return prev.map((item) =>
+          item.productId === productId ? { ...item, quantity: item.quantity + 1 } : item
+        );
+      }
+      return [...prev, { productId, quantity: 1 }];
+    });
+  };
+
+  const handleUpdateModalComboProductQty = (productId: string, nextQty: number) => {
+    const validQty = Math.max(1, Math.floor(nextQty) || 1);
+    setProjComboProducts((prev) =>
+      prev.map((item) =>
+        item.productId === productId ? { ...item, quantity: validQty } : item
+      )
+    );
+  };
+
+  const handleRemoveProductFromModalCombo = (productId: string) => {
+    setProjComboProducts((prev) => prev.filter((item) => item.productId !== productId));
   };
 
   const handleSaveProjectModal = (e: React.FormEvent) => {
@@ -491,35 +533,41 @@ export const AdminModal: React.FC = () => {
       .map(s => s.trim())
       .filter(Boolean);
 
+    const cleanComboProducts = projComboProducts.filter(
+      (cp) => cp.productId && cp.quantity > 0
+    );
+
     if (isAddingProject) {
       addProject({
         title: projTitle.trim(),
         category: projCategory,
-        capacity: projCapacity.trim() || '10 kWp',
-        location: projLocation.trim() || 'TP. Hồ Chí Minh',
-        completionDate: projDate.trim() || '2026',
-        estimatedSaving: projSaving.trim() || 'Hiệu suất cao',
+        capacity: projCapacity.trim() || 'Trọn gói tiêu chuẩn',
+        location: projLocation.trim() || 'Áp dụng toàn quốc',
+        completionDate: projDate.trim() || 'Bảo hành chính hãng',
+        estimatedSaving: projSaving.trim() || 'Tiết kiệm 70 - 90% tiền điện',
         description: projDesc.trim(),
-        keyEquipment: eqList.length > 0 ? eqList : ['Thiết bị chính hãng Đức Vinh Solar'],
+        keyEquipment: eqList.length > 0 ? eqList : ['Trọn gói phụ kiện lắp đặt đồng bộ Đức Vinh Solar'],
+        comboProducts: cleanComboProducts,
         images: projImages,
         imageUrl: projImages[0] || undefined,
         svgType: 'rooftop'
       });
-      showNotice(`Đã thêm dự án "${projTitle.trim()}" thành công!`);
+      showNotice(`Đã thêm gói Combo "${projTitle.trim()}" thành công!`);
     } else if (editingProject) {
       updateProject(editingProject.id, {
         title: projTitle.trim(),
         category: projCategory,
-        capacity: projCapacity.trim() || '10 kWp',
-        location: projLocation.trim() || 'TP. Hồ Chí Minh',
-        completionDate: projDate.trim() || '2026',
-        estimatedSaving: projSaving.trim() || 'Hiệu suất cao',
+        capacity: projCapacity.trim() || 'Trọn gói tiêu chuẩn',
+        location: projLocation.trim() || 'Áp dụng toàn quốc',
+        completionDate: projDate.trim() || 'Bảo hành chính hãng',
+        estimatedSaving: projSaving.trim() || 'Tiết kiệm 70 - 90% tiền điện',
         description: projDesc.trim(),
-        keyEquipment: eqList.length > 0 ? eqList : ['Thiết bị chính hãng Đức Vinh Solar'],
+        keyEquipment: eqList.length > 0 ? eqList : ['Trọn gói phụ kiện lắp đặt đồng bộ Đức Vinh Solar'],
+        comboProducts: cleanComboProducts,
         images: projImages,
         imageUrl: projImages[0] || undefined
       });
-      showNotice(`Đã cập nhật dự án "${projTitle.trim()}"!`);
+      showNotice(`Đã cập nhật gói Combo "${projTitle.trim()}"!`);
     }
 
     setEditingProject(null);
@@ -1018,7 +1066,7 @@ export const AdminModal: React.FC = () => {
                 }`}
               >
                 <Award className="w-4 h-4" />
-                <span>Quản Lý Dự Án ({projects.length})</span>
+                <span>Combo Lắp Đặt ({projects.length})</span>
               </button>
 
               <button
@@ -2441,8 +2489,8 @@ export const AdminModal: React.FC = () => {
                       <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-slate-700/80">
                         <h4 className="text-sm font-bold text-slate-900 dark:text-slate-50">
                           {isAddingProject
-                            ? 'Thêm Dự Án Tiêu Biểu Mới'
-                            : `Chỉnh Sửa Dự Án: ${editingProject?.title}`}
+                            ? 'Tạo Gói Combo Lắp Đặt Mới'
+                            : `Chỉnh Sửa Combo: ${editingProject?.title}`}
                         </h4>
                         <button
                           type="button"
@@ -2460,31 +2508,31 @@ export const AdminModal: React.FC = () => {
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                           <div className="sm:col-span-2">
                             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                              Tên Dự Án *
+                              Tên Gói Combo Lắp Đặt *
                             </label>
                             <input
                               type="text"
                               required
                               value={projTitle}
                               onChange={(e) => setProjTitle(e.target.value)}
-                              placeholder="VD: Hệ Thống Điện Mặt Trời Áp Mái 15kWp – Hóc Môn"
+                              placeholder="VD: Combo Điện Mặt Trời Hộ Gia Đình 6kWp Hòa Lưới Có Lưu Trữ 5.12kWh"
                               className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 rounded-md"
                             />
                           </div>
 
                           <div>
                             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                              Phân Loại Dự Án
+                              Phân Loại Combo
                             </label>
                             <select
                               value={projCategory}
                               onChange={(e) => setProjCategory(e.target.value as ProjectItem['category'])}
                               className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 rounded-md"
                             >
-                              <option value="residential">Hộ Gia Đình</option>
-                              <option value="commercial">Nhà Xưởng &amp; C&amp;I</option>
-                              <option value="hybrid">Lưu Trữ Hybrid</option>
-                              <option value="lighting">Chiếu Sáng Năng Lượng</option>
+                              <option value="residential">Combo Hộ Gia Đình</option>
+                              <option value="hybrid">Combo Lưu Trữ Hybrid</option>
+                              <option value="commercial">Combo Nhà Xưởng &amp; C&amp;I</option>
+                              <option value="lighting">Combo Chiếu Sáng Solar</option>
                             </select>
                           </div>
                         </div>
@@ -2492,61 +2540,229 @@ export const AdminModal: React.FC = () => {
                         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                           <div>
                             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                              Công Suất Lắp Đặt
+                              Công Suất / Cấu Hình
                             </label>
                             <input
                               type="text"
                               value={projCapacity}
                               onChange={(e) => setProjCapacity(e.target.value)}
-                              placeholder="VD: 15 kWp"
+                              placeholder="VD: 6 kWp + Pin 5.12kWh"
                               className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 rounded-md"
                             />
                           </div>
 
                           <div>
                             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                              Địa Điểm
+                              Đối Tượng Phù Hợp / Giá
                             </label>
                             <input
                               type="text"
                               value={projLocation}
                               onChange={(e) => setProjLocation(e.target.value)}
-                              placeholder="VD: Hóc Môn, TP.HCM"
+                              placeholder="VD: Hóa đơn điện 2 - 4 triệu/tháng"
                               className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 rounded-md"
                             />
                           </div>
 
                           <div>
                             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                              Thời Gian Hoàn Thành
+                              Bảo Hành / Thời Gian Lắp
                             </label>
                             <input
                               type="text"
                               value={projDate}
                               onChange={(e) => setProjDate(e.target.value)}
-                              placeholder="VD: Tháng 10/2026"
+                              placeholder="VD: Bảo hành tới 12 năm"
                               className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 rounded-md"
                             />
                           </div>
 
                           <div>
                             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                              Hiệu Quả Sinh Điện / Tiết Kiệm
+                              Hiệu Quả Tiết Kiệm Điện
                             </label>
                             <input
                               type="text"
                               value={projSaving}
                               onChange={(e) => setProjSaving(e.target.value)}
-                              placeholder="VD: Tiết kiệm ~6 triệu/tháng"
+                              placeholder="VD: Tiết kiệm ~3 triệu/tháng"
                               className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 rounded-md"
                             />
+                          </div>
+                        </div>
+
+                        {/* INTERACTIVE COMBO PRODUCT SELECTOR */}
+                        <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <h5 className="text-xs font-black text-slate-900 uppercase flex items-center gap-1.5">
+                                <Package className="w-4 h-4 text-amber-600" />
+                                CHỌN CÁC SẢN PHẨM ĐƯA VÀO COMBO ({projComboProducts.length} thiết bị đã chọn)
+                              </h5>
+                              <p className="text-[11px] text-slate-600">
+                                Tìm sản phẩm trong kho bên dưới và nhấn "+ Thêm vào Combo", sau đó chỉnh số lượng tương ứng.
+                              </p>
+                            </div>
+                          </div>
+
+                          {projComboProducts.length > 0 ? (
+                            <div className="bg-white rounded-lg border border-amber-200 divide-y divide-slate-100 p-2.5">
+                              {projComboProducts.map((cp) => {
+                                const prod = products.find((p) => p.id === cp.productId);
+                                const thumb =
+                                  (Array.isArray(prod?.images) && prod?.images[0]) ||
+                                  prod?.imageUrl;
+                                return (
+                                  <div
+                                    key={cp.productId}
+                                    className="py-2 first:pt-0.5 last:pb-0.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2"
+                                  >
+                                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                      {thumb ? (
+                                        <img
+                                          src={thumb}
+                                          alt={prod?.name || cp.productId}
+                                          className="w-9 h-9 rounded object-contain bg-slate-50 border border-slate-200 shrink-0"
+                                        />
+                                      ) : (
+                                        <div className="w-9 h-9 rounded bg-slate-100 border border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-500 shrink-0">
+                                          SP
+                                        </div>
+                                      )}
+                                      <div className="min-w-0 flex-1">
+                                        <div className="text-xs font-bold text-slate-900 truncate">
+                                          {prod ? prod.name : cp.productId}
+                                        </div>
+                                        <div className="text-[10px] text-slate-500">
+                                          {prod ? `${prod.brand} • SKU: ${prod.sku}` : 'Sản phẩm trong kho'}
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-2 shrink-0">
+                                      <span className="text-[11px] font-semibold text-slate-600">
+                                        Số lượng:
+                                      </span>
+                                      <input
+                                        type="number"
+                                        min={1}
+                                        value={cp.quantity}
+                                        onChange={(e) =>
+                                          handleUpdateModalComboProductQty(
+                                            cp.productId,
+                                            parseInt(e.target.value, 10) || 1
+                                          )
+                                        }
+                                        className="w-16 px-2 py-1 text-center text-xs font-bold bg-white border border-slate-300 rounded"
+                                      />
+                                      <span className="text-[11px] text-slate-500 min-w-[28px]">
+                                        {prod?.unit || 'cái'}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleRemoveProductFromModalCombo(cp.productId)}
+                                        className="p-1 text-rose-600 hover:bg-rose-50 rounded"
+                                        title="Xóa khỏi combo"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div className="bg-white/80 border border-dashed border-amber-300 rounded-lg p-3 text-center text-xs text-slate-500">
+                              Chưa có sản phẩm nào trong Combo. Hãy tìm và bấm <strong>"+ Thêm vào Combo"</strong> ở danh sách bên dưới.
+                            </div>
+                          )}
+
+                          {/* Product search & filter inside Admin Modal */}
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div className="sm:col-span-2 relative">
+                              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                              <input
+                                type="text"
+                                value={comboPickerSearch}
+                                onChange={(e) => setComboPickerSearch(e.target.value)}
+                                placeholder="Gõ tên sản phẩm, hãng hoặc mã SKU để tìm..."
+                                className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md"
+                              />
+                            </div>
+                            <div>
+                              <select
+                                value={comboPickerCategory}
+                                onChange={(e) => setComboPickerCategory(e.target.value)}
+                                className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md"
+                              >
+                                <option value="all">Tất cả loại ({products.length})</option>
+                                {categories.map((cat) => (
+                                  <option key={cat.id} value={cat.id}>
+                                    {cat.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+
+                          <div className="max-h-48 overflow-y-auto bg-white rounded-lg border border-slate-200 divide-y divide-slate-100">
+                            {products
+                              .filter((p) => {
+                                if (
+                                  comboPickerCategory !== 'all' &&
+                                  p.category !== comboPickerCategory
+                                )
+                                  return false;
+                                const kw = comboPickerSearch.trim().toLowerCase();
+                                if (!kw) return true;
+                                return (
+                                  p.name.toLowerCase().includes(kw) ||
+                                  p.sku.toLowerCase().includes(kw) ||
+                                  p.brand.toLowerCase().includes(kw)
+                                );
+                              })
+                              .slice(0, 35)
+                              .map((prod) => {
+                                const selectedItem = projComboProducts.find(
+                                  (cp) => cp.productId === prod.id
+                                );
+                                return (
+                                  <div
+                                    key={prod.id}
+                                    className="px-3 py-2 flex items-center justify-between gap-2 hover:bg-slate-50"
+                                  >
+                                    <div className="min-w-0 flex-1">
+                                      <div className="text-xs font-semibold text-slate-800 truncate">
+                                        {prod.name}
+                                      </div>
+                                      <div className="text-[10px] text-slate-500">
+                                        {prod.brand} • SKU: {prod.sku}
+                                      </div>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleAddProductToModalCombo(prod.id)}
+                                      className={`px-2.5 py-1 rounded text-[11px] font-bold shrink-0 flex items-center gap-1 ${
+                                        selectedItem
+                                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                          : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                                      }`}
+                                    >
+                                      <Plus className="w-3 h-3" />
+                                      {selectedItem
+                                        ? `Đã chọn (${selectedItem.quantity})`
+                                        : 'Thêm vào Combo'}
+                                    </button>
+                                  </div>
+                                );
+                              })}
                           </div>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                              Mô Tả Chi Tiết Dự Án
+                              Mô Tả Chi Tiết Gói Combo
                             </label>
                             <textarea
                               rows={3}
@@ -2558,7 +2774,7 @@ export const AdminModal: React.FC = () => {
 
                           <div>
                             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                              Thiết Bị Chính Sử Dụng (Mỗi thiết bị 1 dòng)
+                              Vật Tư Phụ &amp; Phụ Kiện Đi Kèm (Mỗi mục 1 dòng)
                             </label>
                             <textarea
                               rows={3}
@@ -2573,8 +2789,8 @@ export const AdminModal: React.FC = () => {
                           images={projImages}
                           onChange={setProjImages}
                           onUploadingChange={setIsUploadingImages}
-                          label="Hình Ảnh Thực Tế Dự Án (Tải nhiều file từ máy hoặc dán Link)"
-                          helperText="Bạn có thể chọn nhiều ảnh công trình từ máy tính / điện thoại hoặc dán nhiều đường dẫn link ảnh."
+                          label="Hình Ảnh Thực Tế Của Gói Combo (Tải nhiều file từ máy hoặc dán Link)"
+                          helperText="Bạn có thể chọn tải lên nhiều ảnh cho gói Combo từ máy tính / điện thoại hoặc dán đường dẫn link ảnh."
                         />
 
                         <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-700/80">
@@ -2598,7 +2814,7 @@ export const AdminModal: React.FC = () => {
                             }`}
                           >
                             <Save className="w-4 h-4" />
-                            <span>{isUploadingImages ? 'Đang tải ảnh...' : 'Lưu Dự Án'}</span>
+                            <span>{isUploadingImages ? 'Đang tải ảnh...' : 'Lưu Gói Combo'}</span>
                           </button>
                         </div>
                       </form>
@@ -2608,10 +2824,10 @@ export const AdminModal: React.FC = () => {
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                         <div>
                           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">
-                            Danh Sách Dự Án Tiêu Biểu Đã Thực Hiện ({projects.length})
+                            Danh Sách Gói Combo Lắp Đặt ({projects.length})
                           </h3>
                           <p className="text-xs text-slate-500 dark:text-slate-400">
-                            Thêm mới, chỉnh sửa nội dung, tải lên nhiều hình ảnh thực tế (bằng file hoặc link) hoặc xóa dự án:
+                            Tạo gói Combo mới, tự chọn các sản phẩm từ kho vào Combo và tải lên nhiều hình ảnh thực tế:
                           </p>
                         </div>
 
@@ -2621,7 +2837,7 @@ export const AdminModal: React.FC = () => {
                           className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg shadow-xs flex items-center gap-1.5"
                         >
                           <Plus className="w-4 h-4" />
-                          <span>Thêm Dự Án Mới</span>
+                          <span>Thêm Gói Combo Mới</span>
                         </button>
                       </div>
 
@@ -2631,6 +2847,9 @@ export const AdminModal: React.FC = () => {
                             ? proj.images.length
                             : proj.imageUrl
                             ? 1
+                            : 0;
+                          const prodCount = Array.isArray(proj.comboProducts)
+                            ? proj.comboProducts.length
                             : 0;
                           return (
                             <div
@@ -2646,7 +2865,7 @@ export const AdminModal: React.FC = () => {
                                   />
                                 ) : (
                                   <div className="w-20 h-14 rounded-lg bg-[#1b2e4a] text-sky-200 flex items-center justify-center text-[10px] font-bold shrink-0">
-                                    Solar
+                                    Combo
                                   </div>
                                 )}
                                 <div>
@@ -2655,12 +2874,12 @@ export const AdminModal: React.FC = () => {
                                   </div>
                                   <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
                                     <span className="font-semibold text-sky-700 dark:text-sky-300">
-                                      Công suất: {proj.capacity}
+                                      Cấu hình: {proj.capacity}
                                     </span>
                                     <span>·</span>
-                                    <span>{proj.location}</span>
-                                    <span>·</span>
-                                    <span>{proj.completionDate}</span>
+                                    <span className="font-semibold text-amber-700">
+                                      {prodCount} sản phẩm trong Combo
+                                    </span>
                                     <span>·</span>
                                     <span className="inline-flex items-center gap-1 text-sky-800 dark:text-sky-200 font-semibold">
                                       <ImageIcon className="w-3 h-3" />
@@ -2677,13 +2896,13 @@ export const AdminModal: React.FC = () => {
                                   className="px-3 py-1.5 text-xs font-semibold text-sky-800 dark:text-sky-200 bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 border border-sky-200 dark:border-sky-800/60 rounded-md transition-colors flex items-center gap-1"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
-                                  <span>Sửa / Thêm Ảnh</span>
+                                  <span>Chọn SP &amp; Sửa Ảnh</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => {
                                     deleteProject(proj.id, () => {
-                                      showNotice(`Đã xóa dự án "${proj.title}"!`);
+                                      showNotice(`Đã xóa gói Combo "${proj.title}"!`);
                                     });
                                   }}
                                   className="px-3 py-1.5 text-xs font-semibold text-rose-600 hover:text-white hover:bg-rose-600 bg-rose-50 dark:bg-rose-950/40 rounded-md transition-colors flex items-center gap-1"

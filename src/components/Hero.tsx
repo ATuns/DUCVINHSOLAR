@@ -65,7 +65,7 @@ export const Hero: React.FC = () => {
                       onClick={scrollToProjects}
                       className="w-full sm:w-auto px-6 py-3 text-xs sm:text-sm font-semibold text-[#1C1C1C] rounded-full bg-white border border-[#DEDEDE] hover:bg-[#FFF2D0] hover:border-[#FFBD00] flex items-center justify-center gap-2 transition-colors"
                     >
-                      <span>Dự án tiêu biểu</span>
+                      <span>Combo lắp đặt</span>
                     </button>
                   </div>
 

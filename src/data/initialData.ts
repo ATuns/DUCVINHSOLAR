@@ -688,68 +688,83 @@ export const INITIAL_PRODUCTS: Product[] = [
 export const INITIAL_PROJECTS: ProjectItem[] = [
   {
     id: 'proj-01',
-    title: 'Hệ Thống Điện Mặt Trời Áp Mái 15kWp Gia Đình Biệt Thự Hóc Môn',
+    title: 'Combo Điện Mặt Trời Hộ Gia Đình 6kWp Hòa Lưới Có Lưu Trữ 5.12kWh',
     category: 'residential',
-    capacity: '15 kWp',
-    location: 'Đông Thạnh, Huyện Hóc Môn, TP. Hồ Chí Minh',
-    completionDate: 'Tháng 08/2026',
-    estimatedSaving: 'Giảm 75% hóa đơn tiền điện (Tiết kiệm ~4.2 triệu VNĐ/tháng)',
-    description: 'Thi công trọn gói hệ thống điện mặt trời hòa lưới có lưu trữ Hybrid cho gia đình sử dụng nhiều máy lạnh và thiết bị điện gia dụng. Hệ thống hoạt động hoàn toàn tự động, cấp điện liên tục khi có sự cố cúp điện lưới.',
+    capacity: '6 kWp + Pin 5.12kWh',
+    location: 'Phù hợp hóa đơn điện 2 - 3.5 triệu/tháng',
+    completionDate: 'Bảo hành tới 12 năm',
+    estimatedSaving: 'Giảm 70 - 85% hóa đơn tiền điện (Tiết kiệm ~2.2 - 3 triệu VNĐ/tháng)',
+    description: 'Gói combo lắp đặt trọn gói hệ thống điện mặt trời Hybrid 6kWp phổ biến nhất cho nhà phố và hộ gia đình. Ban ngày dùng trực tiếp điện mặt trời và nạp đầy khối pin Lithium 5.12kWh để xả dùng vào buổi tối hoặc khi mất điện lưới.',
     keyEquipment: [
-      '26 tấm pin Longi Hi-MO 6 580W',
-      '01 Inverter Hybrid Deye 12kW 3 Pha',
-      '02 Pin lưu trữ Lithium Dyness 5.12kWh (Tổng 10.24kWh)',
-      'Hệ thống khung giàn nhôm Anode chuyên dụng chống ăn mòn'
+      'Khung giàn ray nhôm Anode AL6005-T5 & kẹp biên, kẹp giữa Inox 304',
+      'Tủ điện Hybrid DC/AC tích hợp ATS chuyển mạch tự động & chống sét Type II',
+      'Dây cáp DC Solar 4.0mm² chuẩn TÜV & đầu nối MC4 chính hãng'
+    ],
+    comboProducts: [
+      { productId: 'prod-01', quantity: 10 },
+      { productId: 'prod-07', quantity: 1 },
+      { productId: 'prod-12', quantity: 1 }
     ],
     svgType: 'rooftop'
   },
   {
     id: 'proj-02',
-    title: 'Dự Án Điện Mặt Trời & Thiết Bị Tiết Kiệm Điện Nhà Xưởng Bao Bì 120kWp',
-    category: 'commercial',
-    capacity: '120 kWp + Tiết kiệm điện 18%',
-    location: 'KCN Nhị Xuân, Hóc Môn, TP. Hồ Chí Minh',
-    completionDate: 'Tháng 05/2026',
-    estimatedSaving: 'Tiết kiệm ~38 triệu VNĐ tiền điện/tháng, hoàn vốn chỉ sau 3.8 năm',
-    description: 'Kết hợp giải pháp lắp đặt tấm pin quang điện áp mái tôn nhà xưởng 120kWp cùng bộ tối ưu hóa năng lượng PowerSaver Pro 50kVA cho hệ thống động cơ kéo và máy thổi màng bao bì.',
-    keyEquipment: [
-      '200 tấm pin Jinko Tiger Neo N-Type 600W',
-      '02 Biến tần hòa lưới Sungrow 50kW',
-      '02 Bộ tiết kiệm điện PowerSaver Pro 50kVA',
-      'Tủ điện đóng cắt bảo vệ ATS và chống sét lan truyền Type II'
-    ],
-    svgType: 'factory'
-  },
-  {
-    id: 'proj-03',
-    title: 'Hệ Thống Điện Mặt Trời Hybrid Độc Lập Cho Khu Nghỉ Dưỡng Sinh Thái',
+    title: 'Combo Điện Mặt Trời Hybrid Cao Cấp 12kWp Lưu Trữ 10.24kWh Cho Biệt Thự',
     category: 'hybrid',
-    capacity: '30 kWp + 40kWh Lưu Trữ',
-    location: 'Củ Chi, TP. Hồ Chí Minh',
-    completionDate: 'Tháng 03/2026',
-    estimatedSaving: 'Tự chủ 95% nhu cầu điện năng toàn bộ khu nghỉ dưỡng',
-    description: 'Cung cấp năng lượng xanh liên tục phục vụ chiếu sáng cảnh quan, hệ thống tưới cây tự động, hồ bơi và khu nhà hàng homestay với độ tin cậy tuyệt đối.',
+    capacity: '12 kWp + Pin 10.24kWh',
+    location: 'Phù hợp hóa đơn điện 4 - 8 triệu/tháng',
+    completionDate: 'Bảo hành tới 12 năm',
+    estimatedSaving: 'Tiết kiệm ~4.5 - 6.5 triệu VNĐ/tháng, cấp điện dự phòng liên tục 24/7',
+    description: 'Cấu hình cao cấp dành cho biệt thự, văn phòng kết hợp nhà ở sử dụng nhiều máy lạnh inverter, bếp từ và thiết bị điện công suất lớn. Hỗ trợ chạy lệch pha 100% và chuyển mạch UPS chỉ 4ms không làm tắt máy tính, wifi.',
     keyEquipment: [
-      '50 tấm pin Canadian Solar 575W',
-      '02 Inverter Hybrid SolaX X3-Ultra 15kW song song',
-      '04 Khối pin lưu trữ lithium treo tường 10kWh',
-      'Hệ thống giám sát điều khiển từ xa qua 4G'
+      'Hệ thống khung giàn nhôm Anode chuyên dụng cho mái ngói / mái tôn',
+      'Tủ điện Hybrid 3 pha tích hợp ATS và chống sét lan truyền DC/AC',
+      'Trọn gói vật tư phụ, tiếp địa đồng và nhân công lắp đặt chuẩn kỹ thuật'
+    ],
+    comboProducts: [
+      { productId: 'prod-02', quantity: 20 },
+      { productId: 'prod-08', quantity: 1 },
+      { productId: 'prod-12', quantity: 2 }
     ],
     svgType: 'villa'
   },
   {
-    id: 'proj-04',
-    title: 'Công Trình Lắp Đặt 150 Bộ Đèn Đường Năng Lượng Mặt Trời Nông Thôn Mới',
-    category: 'lighting',
-    capacity: '150 Bộ Đèn 400W IP67',
-    location: 'Tuyến đường liên ấp Xã Thới Tam Thôn & Đông Thạnh, Hóc Môn',
-    completionDate: 'Tháng 09/2026',
-    estimatedSaving: '0 đồng tiền điện hàng tháng, an toàn chiếu sáng 100% các tuyến đường',
-    description: 'Dự án thắp sáng đường quê phối hợp cùng chính quyền địa phương, mang ánh sáng văn minh và an toàn giao thông cho bà con nhân dân mà không tốn chi phí kéo dây điện phức tạp.',
+    id: 'proj-03',
+    title: 'Combo Điện Mặt Trời Áp Mái Nhà Xưởng & Doanh Nghiệp 30kWp 3 Pha',
+    category: 'commercial',
+    capacity: '30 kWp Hòa Lưới 3 Pha',
+    location: 'Nhà xưởng, kho lạnh, tòa nhà văn phòng',
+    completionDate: 'Hoàn vốn nhanh 3 - 3.5 năm',
+    estimatedSaving: 'Tiết kiệm ~11 - 14 triệu VNĐ tiền điện khung giờ cao điểm mỗi tháng',
+    description: 'Giải pháp tối ưu chi phí điện sản xuất và kinh doanh ban ngày cho nhà xưởng, cơ sở sản xuất, văn phòng và kho bãi. Giảm nhiệt độ mái tôn nhà xưởng từ 4 - 6°C và cắt giảm trực tiếp sản lượng điện giờ cao điểm.',
     keyEquipment: [
-      '150 bộ đèn đường năng lượng mặt trời liền thể Đức Vinh 400W',
-      'Trụ đèn thép mạ kẽm nhúng nóng cao 6 mét',
-      'Bảo hành chính hãng 3 năm tận nơi'
+      'Hệ thanh ray nhôm công nghiệp & chân chữ L chống thấm mái tôn EPDM',
+      'Tủ điện hòa lưới 3 pha công nghiệp tích hợp chống sét lan truyền',
+      'Hệ thống giám sát sản lượng điện thời gian thực qua điện thoại & máy tính'
+    ],
+    comboProducts: [
+      { productId: 'prod-02', quantity: 50 },
+      { productId: 'prod-11', quantity: 1 },
+      { productId: 'prod-16', quantity: 1 }
+    ],
+    svgType: 'factory'
+  },
+  {
+    id: 'proj-04',
+    title: 'Combo Đèn Năng Lượng Mặt Trời Chiếu Sáng Sân Vườn, Kho Bãi & Đường Nội Bộ',
+    category: 'lighting',
+    capacity: 'Combo 10 Bộ Đèn Solar IP67',
+    location: 'Sân vườn, kho xưởng, đường nội bộ, trang trại',
+    completionDate: 'Bảo hành chính hãng 2 - 3 năm',
+    estimatedSaving: '0 đồng tiền điện chiếu sáng hàng tháng, tự động bật/tắt thông minh',
+    description: 'Gói combo chiếu sáng độc lập hoàn toàn bằng năng lượng mặt trời, không cần đi dây điện lưới phức tạp, an toàn tuyệt đối ngoài mưa nắng với chuẩn chống nước IP67 và pin lưu trữ LiFePO4 sáng xuyên đêm 12 - 15 giờ.',
+    keyEquipment: [
+      'Cần đèn hoặc chân đế lắp đặt mạ kẽm chống rỉ sét',
+      'Điều khiển từ xa hẹn giờ và cảm biến ánh sáng tự động bật khi trời tối'
+    ],
+    comboProducts: [
+      { productId: 'prod-18', quantity: 6 },
+      { productId: 'prod-20', quantity: 4 }
     ],
     svgType: 'street'
   }

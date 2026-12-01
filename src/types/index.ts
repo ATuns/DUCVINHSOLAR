@@ -54,6 +54,11 @@ export interface Product {
   updatedAt: string;
 }
 
+export interface ComboProductSelection {
+  productId: string;
+  quantity: number;
+}
+
 export interface ProjectItem {
   id: string;
   title: string;
@@ -64,6 +69,7 @@ export interface ProjectItem {
   estimatedSaving: string;
   description: string;
   keyEquipment: string[];
+  comboProducts?: ComboProductSelection[];
   imageUrl?: string;
   images?: string[];
   svgType: 'rooftop' | 'factory' | 'villa' | 'street' | 'saver';

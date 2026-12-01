@@ -431,7 +431,7 @@ export const Header: React.FC = () => {
             </div>
 
             <a
-              href="/du-an-tieu-bieu"
+              href="/combo-lap-dat"
               onClick={(e) => {
                 e.preventDefault();
                 handleNavPage('projects');
@@ -442,7 +442,7 @@ export const Header: React.FC = () => {
                   : 'text-[#363636] hover:text-[#FF7C00]'
               }`}
             >
-              Dự án tiêu biểu
+              Combo lắp đặt
             </a>
             <a
               href="/blog-bai-viet"
@@ -643,7 +643,7 @@ export const Header: React.FC = () => {
                   Trang chủ
                 </a>
                 <a
-                  href="/du-an-tieu-bieu"
+                  href="/combo-lap-dat"
                   onClick={(e) => {
                     e.preventDefault();
                     handleNavPage('projects');
@@ -654,7 +654,7 @@ export const Header: React.FC = () => {
                       : 'text-[#363636] hover:bg-[#F8F8F8] hover:text-[#FF7C00]'
                   }`}
                 >
-                  Dự án tiêu biểu
+                  Combo lắp đặt
                 </a>
                 <a
                   href="/blog-bai-viet"

@@ -1,51 +1,217 @@
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { useApp } from '../context/AppContext';
-import { ProjectItem } from '../types';
-import { MultiImageInput } from './MultiImageInput';
-import { ScrollReveal, EXPO_EASE } from './MotionPrimitives';
-import { toSentenceCase } from '../utils/formatText';
+import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   MapPin,
+  Zap,
   Calendar,
-  Award,
-  CheckCircle,
-  Phone,
-  Plus,
-  Edit2,
+  TrendingDown,
+  CheckCircle2,
+  Building2,
+  Home,
+  Sun,
+  ShieldCheck,
+  Edit3,
   Trash2,
+  Plus,
   X,
   Save,
   ChevronLeft,
   ChevronRight,
-  Image as ImageIcon,
-  Eye
+  ArrowLeft,
+  MessageCircle,
+  Images,
+  ZoomIn,
+  Package,
+  Search,
+  Minus,
+  ExternalLink
 } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { ProjectItem, ComboProductSelection, Product } from '../types';
+import { MultiImageInput } from './MultiImageInput';
+import { buildProjectPath } from '../utils/siteRoutes';
+import { ProductSvgThumbnail } from './ProductSvgThumbnail';
+
+export const ProjectIllustration: React.FC<{
+  type: ProjectItem['svgType'];
+  imageUrl?: string;
+  images?: string[];
+  title?: string;
+  enableCarousel?: boolean;
+}> = ({ type, imageUrl, images, title, enableCarousel = true }) => {
+  const gallery =
+    Array.isArray(images) && images.length > 0
+      ? images.filter(Boolean)
+      : imageUrl
+      ? [imageUrl]
+      : [];
+
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [failedSet, setFailedSet] = useState<Record<number, boolean>>({});
+
+  useEffect(() => {
+    setCurrentIdx(0);
+    setFailedSet({});
+  }, [imageUrl, images?.join('|')]);
+
+  const validGallery = gallery.filter((_, idx) => !failedSet[idx]);
+
+  if (validGallery.length > 0) {
+    const safeIdx = currentIdx >= gallery.length ? 0 : currentIdx;
+    const currentSrc = gallery[safeIdx] || validGallery[0];
+
+    return (
+      <div className="w-full h-full relative bg-slate-900 overflow-hidden group/projimg">
+        <img
+          src={currentSrc}
+          alt={title || 'Hình ảnh combo lắp đặt Đức Vinh Solar'}
+          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+          onError={() => setFailedSet((prev) => ({ ...prev, [safeIdx]: true }))}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
+
+        {enableCarousel && gallery.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setCurrentIdx((prev) => (prev - 1 + gallery.length) % gallery.length);
+              }}
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover/projimg:opacity-100 transition-all z-20 shadow-md cursor-pointer"
+              title="Ảnh trước"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setCurrentIdx((prev) => (prev + 1) % gallery.length);
+              }}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover/projimg:opacity-100 transition-all z-20 shadow-md cursor-pointer"
+              title="Ảnh tiếp theo"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20 bg-slate-950/55 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15">
+              {gallery.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCurrentIdx(idx);
+                  }}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    idx === safeIdx ? 'w-5 bg-amber-400' : 'w-1.5 bg-white/60 hover:bg-white'
+                  }`}
+                  aria-label={`Xem ảnh ${idx + 1}`}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  switch (type) {
+    case 'rooftop':
+      return (
+        <svg viewBox="0 0 400 220" className="w-full h-full">
+          <defs>
+            <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#0f172a" />
+              <stop offset="100%" stopColor="#1e3a8a" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="220" fill="url(#sky1)" />
+          <circle cx="340" cy="45" r="22" fill="#f59e0b" opacity="0.9" />
+          <circle cx="340" cy="45" r="35" fill="#f59e0b" opacity="0.2" />
+          <polygon points="60,130 200,55 340,130" fill="#334155" stroke="#475569" strokeWidth="2" />
+          <rect x="85" y="130" width="230" height="80" fill="#1e293b" />
+          <polygon points="105,120 195,70 285,120 195,125" fill="#1d4ed8" stroke="#60a5fa" strokeWidth="1.5" />
+          <line x1="150" y1="95" x2="240" y2="95" stroke="#93c5fd" strokeWidth="1" opacity="0.6" />
+          <line x1="195" y1="72" x2="195" y2="123" stroke="#93c5fd" strokeWidth="1" opacity="0.6" />
+          <rect x="120" y="150" width="40" height="35" rx="3" fill="#38bdf8" opacity="0.25" />
+          <rect x="235" y="150" width="45" height="35" rx="3" fill="#f59e0b" opacity="0.3" />
+        </svg>
+      );
+    case 'factory':
+      return (
+        <svg viewBox="0 0 400 220" className="w-full h-full">
+          <rect width="400" height="220" fill="#0f172a" />
+          <circle cx="65" cy="45" r="20" fill="#f59e0b" />
+          <polygon points="30,130 110,95 110,130 190,95 190,130 270,95 270,130 370,95 370,200 30,200" fill="#1e293b" stroke="#334155" strokeWidth="2" />
+          <polygon points="40,124 105,98 105,115 40,135" fill="#0284c7" stroke="#38bdf8" strokeWidth="1" />
+          <polygon points="120,124 185,98 185,115 120,135" fill="#0284c7" stroke="#38bdf8" strokeWidth="1" />
+          <polygon points="200,124 265,98 265,115 200,135" fill="#0284c7" stroke="#38bdf8" strokeWidth="1" />
+          <polygon points="280,124 360,98 360,115 280,135" fill="#0284c7" stroke="#38bdf8" strokeWidth="1" />
+          <rect x="60" y="155" width="280" height="20" rx="3" fill="#0f172a" />
+          <text x="200" y="169" textAnchor="middle" fill="#10b981" fontSize="10" fontWeight="bold">
+            COMBO ĐIỆN MẶT TRỜI CÔNG NGHIỆP C&amp;I
+          </text>
+        </svg>
+      );
+    case 'villa':
+      return (
+        <svg viewBox="0 0 400 220" className="w-full h-full">
+          <rect width="400" height="220" fill="#064e3b" />
+          <circle cx="330" cy="50" r="24" fill="#fbbf24" />
+          <rect x="70" y="100" width="260" height="95" rx="6" fill="#0f172a" stroke="#10b981" strokeWidth="1.5" />
+          <polygon points="55,100 200,50 345,100" fill="#047857" />
+          <polygon points="95,95 200,58 305,95" fill="#1e40af" stroke="#60a5fa" strokeWidth="1.5" />
+          <rect x="285" y="135" width="28" height="42" rx="3" fill="#10b981" opacity="0.8" />
+          <text x="299" y="160" textAnchor="middle" fill="#022c22" fontSize="8" fontWeight="bold">BESS</text>
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 400 220" className="w-full h-full">
+          <rect width="400" height="220" fill="#090d16" />
+          <path d="M 0 190 Q 200 160 400 190 L 400 220 L 0 220 Z" fill="#1e293b" />
+          {[80, 160, 240, 320].map((x, idx) => (
+            <g key={idx}>
+              <line x1={x} y1="185" x2={x} y2="85" stroke="#64748b" strokeWidth="4" />
+              <line x1={x} y1="85" x2={x + 22} y2="75" stroke="#64748b" strokeWidth="3" />
+              <polygon points={`${x - 12},72 ${x + 12},64 ${x + 16},70 ${x - 8},78`} fill="#0284c7" stroke="#38bdf8" strokeWidth="1" />
+              <circle cx={x + 22} cy="77" r="5" fill="#fde047" />
+              <polygon points={`${x + 22},80 ${x - 5},185 ${x + 48},185`} fill="#fef08a" opacity="0.12" />
+            </g>
+          ))}
+        </svg>
+      );
+  }
+};
 
 export const ProjectShowcase: React.FC = () => {
   const {
     projects,
-    companyInfo,
-    isAdmin,
-    currentPage,
+    products,
+    categories,
     selectedProject,
-    openProjectPage,
+    isAdmin: isAdminEditMode,
     addProject,
     updateProject,
-    deleteProject
+    deleteProject,
+    openProjectPage,
+    openProductPage,
+    companyInfo
   } = useApp();
 
-  const [activeFilter, setActiveFilter] = useState<string>('all');
+  const closeProjectPage = () => openProjectPage(null);
 
-  // Track active slide index per project card
-  const [cardImageIndexes, setCardImageIndexes] = useState<Record<string, number>>({});
+  const [activeType, setActiveType] = useState<string>('all');
 
-  // Active photo index on the Full-Screen Project Page
-  const [lightboxIdx, setLightboxIdx] = useState<number>(0);
+  // Detail gallery active image & full-screen zoom
+  const [detailImageIdx, setDetailImageIdx] = useState(0);
+  const [isZoomOpen, setIsZoomOpen] = useState(false);
 
-  // Admin Add / Edit Project Form state
-  const [showProjectForm, setShowProjectForm] = useState(false);
-  const [editingProject, setEditingProject] = useState<ProjectItem | null>(null);
+  // Admin inline Add/Edit Combo Form State
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingProjId, setEditingProjId] = useState<string | null>(null);
   const [projTitle, setProjTitle] = useState('');
   const [projCategory, setProjCategory] = useState<ProjectItem['category']>('residential');
   const [projCapacity, setProjCapacity] = useState('');
@@ -55,1017 +221,1280 @@ export const ProjectShowcase: React.FC = () => {
   const [projDesc, setProjDesc] = useState('');
   const [projEquipmentText, setProjEquipmentText] = useState('');
   const [projImages, setProjImages] = useState<string[]>([]);
+  const [projSvgType, setProjSvgType] = useState<ProjectItem['svgType']>('rooftop');
+  const [projComboProducts, setProjComboProducts] = useState<ComboProductSelection[]>([]);
 
-  const filteredProjects = projects.filter((p) => {
-    if (activeFilter === 'all') return true;
-    return p.category === activeFilter;
-  });
+  // Product picker filter state inside Combo Form
+  const [pickerSearch, setPickerSearch] = useState('');
+  const [pickerCategory, setPickerCategory] = useState<string>('all');
 
-  const getProjectImages = (p: ProjectItem): string[] => {
-    if (Array.isArray(p.images) && p.images.length > 0) {
-      return p.images.filter(Boolean);
+  useEffect(() => {
+    setDetailImageIdx(0);
+    setIsZoomOpen(false);
+  }, [selectedProject?.id]);
+
+  // Hide top navbar when zoomed
+  useEffect(() => {
+    if (isZoomOpen) {
+      document.body.classList.add('image-zoom-open');
+    } else {
+      document.body.classList.remove('image-zoom-open');
     }
-    if (p.imageUrl) {
-      return [p.imageUrl];
-    }
-    return [];
-  };
+    return () => {
+      document.body.classList.remove('image-zoom-open');
+    };
+  }, [isZoomOpen]);
 
-  const getCategoryLabel = (cat: ProjectItem['category']): string => {
+  // Keyboard navigation in fullscreen zoom
+  useEffect(() => {
+    if (!isZoomOpen || !selectedProject) return;
+    const gallery =
+      Array.isArray(selectedProject.images) && selectedProject.images.length > 0
+        ? selectedProject.images.filter(Boolean)
+        : selectedProject.imageUrl
+        ? [selectedProject.imageUrl]
+        : [];
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsZoomOpen(false);
+      } else if (e.key === 'ArrowRight' && gallery.length > 1) {
+        setDetailImageIdx((prev) => (prev + 1) % gallery.length);
+      } else if (e.key === 'ArrowLeft' && gallery.length > 1) {
+        setDetailImageIdx((prev) => (prev - 1 + gallery.length) % gallery.length);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isZoomOpen, selectedProject]);
+
+  const filteredProjects =
+    activeType === 'all' ? projects : projects.filter((p) => p.category === activeType);
+
+  const productMap = useMemo(() => {
+    const map = new Map<string, Product>();
+    products.forEach((p) => map.set(p.id, p));
+    return map;
+  }, [products]);
+
+  const pickerFilteredProducts = useMemo(() => {
+    const kw = pickerSearch.trim().toLowerCase();
+    return products
+      .filter((p) => {
+        if (pickerCategory !== 'all' && p.category !== pickerCategory) return false;
+        if (!kw) return true;
+        return (
+          p.name.toLowerCase().includes(kw) ||
+          p.sku.toLowerCase().includes(kw) ||
+          p.brand.toLowerCase().includes(kw)
+        );
+      })
+      .slice(0, 40);
+  }, [products, pickerSearch, pickerCategory]);
+
+  const getCategoryLabel = (cat: ProjectItem['category']) => {
     switch (cat) {
       case 'residential':
-        return 'ĐIỆN MẶT TRỜI HỘ GIA ĐÌNH';
+        return 'Combo hộ gia đình';
       case 'commercial':
-        return 'NHÀ XƯỞNG & DOANH NGHIỆP (C&I)';
+        return 'Combo nhà xưởng & C&I';
       case 'hybrid':
-        return 'HỆ THỐNG LƯU TRỮ HYBRID';
+        return 'Combo lưu trữ Hybrid';
       case 'lighting':
-        return 'CHIẾU SÁNG NĂNG LƯỢNG MẶT TRỜI';
       default:
-        return 'DỰ ÁN ĐIỆN MẶT TRỜI';
+        return 'Combo chiếu sáng Solar';
     }
   };
 
-  // Transition to Full-Screen Project Page
-  const handleOpenProject = (proj: ProjectItem, initialImgIdx: number = 0) => {
-    setLightboxIdx(initialImgIdx);
-    openProjectPage(proj);
-  };
-
-  // Close Full-Screen Project Page back to Projects List
-  const handleCloseProjectPage = () => {
-    setLightboxIdx(0);
-    openProjectPage(null);
-  };
-
-  const handleOpenAddProject = () => {
-    setEditingProject(null);
+  const resetForm = () => {
+    setIsFormOpen(false);
+    setEditingProjId(null);
     setProjTitle('');
     setProjCategory('residential');
-    setProjCapacity('10 kWp');
-    setProjLocation('TP. Hồ Chí Minh');
-    setProjDate(`Tháng ${new Date().getMonth() + 1}/${new Date().getFullYear()}`);
-    setProjSaving('Tiết kiệm ~4.500.000đ/tháng');
+    setProjCapacity('');
+    setProjLocation('');
+    setProjDate('');
+    setProjSaving('');
     setProjDesc('');
-    setProjEquipmentText(
-      '18 tấm pin Longi 580W\n01 biến tần Hybrid Deye 10kW\n01 pin lưu trữ Lithium 10.24kWh'
-    );
+    setProjEquipmentText('');
     setProjImages([]);
-    setShowProjectForm(true);
+    setProjSvgType('rooftop');
+    setProjComboProducts([]);
+    setPickerSearch('');
+    setPickerCategory('all');
   };
 
-  const handleOpenEditProject = (proj: ProjectItem, e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    setEditingProject(proj);
-    setProjTitle(proj.title || '');
-    setProjCategory(proj.category || 'residential');
-    setProjCapacity(proj.capacity || '');
-    setProjLocation(proj.location || '');
-    setProjDate(proj.completionDate || '');
-    setProjSaving(proj.estimatedSaving || '');
-    setProjDesc(proj.description || '');
-    setProjEquipmentText(Array.isArray(proj.keyEquipment) ? proj.keyEquipment.join('\n') : '');
-    setProjImages(getProjectImages(proj));
-    setShowProjectForm(true);
+  const handleOpenAddForm = () => {
+    resetForm();
+    setProjDate('Bảo hành chính hãng tới 12 năm');
+    setIsFormOpen(true);
   };
 
-  const handleDeleteProject = (proj: ProjectItem, e?: React.MouseEvent) => {
+  const handleOpenEditForm = (proj: ProjectItem, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    deleteProject(proj.id, () => {
-      if (selectedProject?.id === proj.id) {
-        openProjectPage(null);
+    setEditingProjId(proj.id);
+    setProjTitle(proj.title);
+    setProjCategory(proj.category);
+    setProjCapacity(proj.capacity);
+    setProjLocation(proj.location);
+    setProjDate(proj.completionDate);
+    setProjSaving(proj.estimatedSaving);
+    setProjDesc(proj.description);
+    setProjEquipmentText((proj.keyEquipment || []).join('\n'));
+    const imgs =
+      Array.isArray(proj.images) && proj.images.length > 0
+        ? proj.images
+        : proj.imageUrl
+        ? [proj.imageUrl]
+        : [];
+    setProjImages(imgs);
+    setProjSvgType(proj.svgType);
+    setProjComboProducts(
+      Array.isArray(proj.comboProducts)
+        ? proj.comboProducts.map((cp) => ({
+            productId: cp.productId,
+            quantity: Math.max(1, Number(cp.quantity) || 1)
+          }))
+        : []
+    );
+    setIsFormOpen(true);
+  };
+
+  const handleAddProductToCombo = (productId: string) => {
+    setProjComboProducts((prev) => {
+      const existing = prev.find((item) => item.productId === productId);
+      if (existing) {
+        return prev.map((item) =>
+          item.productId === productId ? { ...item, quantity: item.quantity + 1 } : item
+        );
       }
+      return [...prev, { productId, quantity: 1 }];
     });
   };
 
-  const handleSaveProjectForm = (e: React.FormEvent) => {
+  const handleUpdateComboProductQty = (productId: string, nextQty: number) => {
+    const validQty = Math.max(1, Math.floor(nextQty) || 1);
+    setProjComboProducts((prev) =>
+      prev.map((item) =>
+        item.productId === productId ? { ...item, quantity: validQty } : item
+      )
+    );
+  };
+
+  const handleRemoveProductFromCombo = (productId: string) => {
+    setProjComboProducts((prev) => prev.filter((item) => item.productId !== productId));
+  };
+
+  const handleSaveProject = (e: React.FormEvent) => {
     e.preventDefault();
     if (!projTitle.trim()) return;
 
-    const equipmentList = projEquipmentText
-      .split('\n')
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const cleanImages = projImages.map((img) => img.trim()).filter(Boolean);
+    const cleanComboProducts = projComboProducts.filter((cp) => cp.productId && cp.quantity > 0);
 
-    if (editingProject) {
-      updateProject(editingProject.id, {
-        title: projTitle.trim(),
-        category: projCategory,
-        capacity: projCapacity.trim() || '10 kWp',
-        location: projLocation.trim() || 'TP. Hồ Chí Minh',
-        completionDate: projDate.trim() || '2026',
-        estimatedSaving: projSaving.trim() || 'Hiệu suất cao',
-        description: projDesc.trim(),
-        keyEquipment:
-          equipmentList.length > 0 ? equipmentList : ['Thiết bị chính hãng Đức Vinh Solar'],
-        images: projImages,
-        imageUrl: projImages[0] || undefined
-      });
+    const payload: Omit<ProjectItem, 'id'> = {
+      title: projTitle.trim(),
+      category: projCategory,
+      capacity: projCapacity.trim() || 'Trọn gói tiêu chuẩn',
+      location: projLocation.trim() || 'Áp dụng toàn quốc',
+      completionDate: projDate.trim() || 'Bảo hành chính hãng',
+      estimatedSaving: projSaving.trim() || 'Tiết kiệm 70 - 90% chi phí điện',
+      description: projDesc.trim(),
+      keyEquipment: projEquipmentText
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean),
+      comboProducts: cleanComboProducts,
+      images: cleanImages,
+      imageUrl: cleanImages[0] || undefined,
+      svgType: projSvgType
+    };
+
+    if (editingProjId) {
+      updateProject(editingProjId, payload);
     } else {
-      addProject({
-        title: projTitle.trim(),
-        category: projCategory,
-        capacity: projCapacity.trim() || '10 kWp',
-        location: projLocation.trim() || 'TP. Hồ Chí Minh',
-        completionDate: projDate.trim() || '2026',
-        estimatedSaving: projSaving.trim() || 'Hiệu suất cao',
-        description: projDesc.trim(),
-        keyEquipment:
-          equipmentList.length > 0 ? equipmentList : ['Thiết bị chính hãng Đức Vinh Solar'],
-        images: projImages,
-        imageUrl: projImages[0] || undefined,
-        svgType: 'rooftop'
-      });
+      addProject(payload);
     }
 
-    setShowProjectForm(false);
-    setEditingProject(null);
+    resetForm();
   };
 
-  const setCardImgIdx = (projId: string, nextIdx: number) => {
-    setCardImageIndexes((prev) => ({
-      ...prev,
-      [projId]: nextIdx
-    }));
-  };
+  const renderAdminComboForm = () => {
+    if (!isAdminEditMode || !isFormOpen) return null;
 
-  const renderAdminProjectForm = () => {
-    if (!isAdmin || !showProjectForm) return null;
     return (
-      <div className="mb-10 bg-white border border-[#DEDEDE] shadow-sm rounded-3xl p-4 sm:p-6 animate-in fade-in duration-150">
-        <div className="flex items-center justify-between pb-3 mb-5 border-b border-[#DEDEDE]">
-          <h3 className="text-base font-bold text-[#1C1C1C] flex items-center gap-2 min-w-0">
-            <Award className="w-5 h-5 text-[#FF7C00] shrink-0" />
-            <span className="truncate">
-              {editingProject
-                ? `Chỉnh sửa dự án: ${toSentenceCase(editingProject.title)}`
-                : 'Thêm dự án tiêu biểu mới'}
-            </span>
+      <form
+        onSubmit={handleSaveProject}
+        className="mb-10 bg-white rounded-3xl p-6 sm:p-8 border-2 border-amber-400 shadow-xl space-y-6"
+      >
+        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+          <h3 className="text-lg font-black text-slate-900 flex items-center gap-2 uppercase">
+            <Edit3 className="w-5 h-5 text-amber-500" />
+            {editingProjId ? 'CHỈNH SỬA GÓI COMBO LẮP ĐẶT' : 'TẠO GÓI COMBO LẮP ĐẶT MỚI'}
           </h3>
           <button
             type="button"
-            onClick={() => {
-              setShowProjectForm(false);
-              setEditingProject(null);
-            }}
-            className="p-1 text-[#747474] hover:text-[#1C1C1C] rounded-full bg-[#F8F8F8] border border-[#DEDEDE] shrink-0"
+            onClick={resetForm}
+            className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSaveProjectForm} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-[#1C1C1C] mb-1">
-                Tên dự án / công trình *
-              </label>
-              <input
-                type="text"
-                required
-                value={projTitle}
-                onChange={(e) => setProjTitle(e.target.value)}
-                placeholder="VD: Hệ thống điện mặt trời Hybrid 15kWp – biệt thự Hóc Môn"
-                className="w-full px-3.5 py-2 text-xs bg-white border border-[#DEDEDE] text-[#1C1C1C] rounded-full focus:outline-hidden focus:border-[#FFBD00]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#1C1C1C] mb-1">
-                Phân loại dự án
-              </label>
-              <select
-                value={projCategory}
-                onChange={(e) => setProjCategory(e.target.value as ProjectItem['category'])}
-                className="w-full px-3.5 py-2 text-xs bg-white border border-[#DEDEDE] text-[#1C1C1C] rounded-full focus:outline-hidden focus:border-[#FFBD00]"
-              >
-                <option value="residential">Hộ gia đình</option>
-                <option value="commercial">Nhà xưởng &amp; C&amp;I</option>
-                <option value="hybrid">Lưu trữ Hybrid</option>
-                <option value="lighting">Chiếu sáng năng lượng</option>
-              </select>
-            </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Tên gói Combo lắp đặt *
+            </label>
+            <input
+              type="text"
+              required
+              value={projTitle}
+              onChange={(e) => setProjTitle(e.target.value)}
+              placeholder="VD: Combo Điện Mặt Trời Hộ Gia Đình 6kWp Hòa Lưới Có Lưu Trữ 5.12kWh"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:outline-none"
+            />
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-[#1C1C1C] mb-1">
-                Công suất lắp đặt
-              </label>
-              <input
-                type="text"
-                value={projCapacity}
-                onChange={(e) => setProjCapacity(e.target.value)}
-                placeholder="VD: 15 kWp + 15kWh"
-                className="w-full px-3.5 py-2 text-xs bg-white border border-[#DEDEDE] text-[#1C1C1C] rounded-full focus:outline-hidden focus:border-[#FFBD00]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#1C1C1C] mb-1">
-                Địa điểm công trình
-              </label>
-              <input
-                type="text"
-                value={projLocation}
-                onChange={(e) => setProjLocation(e.target.value)}
-                placeholder="VD: Hóc Môn, TP.HCM"
-                className="w-full px-3.5 py-2 text-xs bg-white border border-[#DEDEDE] text-[#1C1C1C] rounded-full focus:outline-hidden focus:border-[#FFBD00]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#1C1C1C] mb-1">
-                Thời gian hoàn thành
-              </label>
-              <input
-                type="text"
-                value={projDate}
-                onChange={(e) => setProjDate(e.target.value)}
-                placeholder="VD: Tháng 10/2026"
-                className="w-full px-3.5 py-2 text-xs bg-white border border-[#DEDEDE] text-[#1C1C1C] rounded-full focus:outline-hidden focus:border-[#FFBD00]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#1C1C1C] mb-1">
-                Hiệu quả sinh điện / tiết kiệm
-              </label>
-              <input
-                type="text"
-                value={projSaving}
-                onChange={(e) => setProjSaving(e.target.value)}
-                placeholder="VD: Tiết kiệm ~6 triệu/tháng"
-                className="w-full px-3.5 py-2 text-xs bg-white border border-[#DEDEDE] text-[#1C1C1C] rounded-full focus:outline-hidden focus:border-[#FFBD00]"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-[#1C1C1C] mb-1">
-                Mô tả chi tiết dự án
-              </label>
-              <textarea
-                rows={4}
-                value={projDesc}
-                onChange={(e) => setProjDesc(e.target.value)}
-                placeholder="Mô tả quy mô, giải pháp kỹ thuật và kết quả nghiệm thu..."
-                className="w-full px-3.5 py-2 text-xs bg-white border border-[#DEDEDE] text-[#1C1C1C] rounded-2xl focus:outline-hidden focus:border-[#FFBD00]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#1C1C1C] mb-1">
-                Thiết bị chính sử dụng (mỗi thiết bị 1 dòng)
-              </label>
-              <textarea
-                rows={4}
-                value={projEquipmentText}
-                onChange={(e) => setProjEquipmentText(e.target.value)}
-                placeholder={
-                  '20 tấm pin Longi 580W\n01 biến tần Deye 12kW\n01 pin lưu trữ SolaX 10kWh'
-                }
-                className="w-full px-3.5 py-2 text-xs bg-white border border-[#DEDEDE] text-[#1C1C1C] rounded-2xl focus:outline-hidden focus:border-[#FFBD00]"
-              />
-            </div>
-          </div>
-
-          <MultiImageInput
-            images={projImages}
-            onChange={setProjImages}
-            label="Hình ảnh thực tế dự án (thêm nhiều ảnh từ máy hoặc dán link)"
-            helperText="Chọn nhiều ảnh công trình từ máy tính / điện thoại hoặc dán link ảnh. Khách hàng có thể bấm xem toàn bộ album ảnh của dự án."
-          />
-
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-[#DEDEDE]">
-            <button
-              type="button"
-              onClick={() => {
-                setShowProjectForm(false);
-                setEditingProject(null);
-              }}
-              className="px-4 py-2 text-xs font-semibold text-[#747474] bg-[#F8F8F8] border border-[#DEDEDE] rounded-full"
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Phân loại Combo
+            </label>
+            <select
+              value={projCategory}
+              onChange={(e) => setProjCategory(e.target.value as ProjectItem['category'])}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-amber-500 focus:outline-none"
             >
-              Hủy bỏ
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2 text-xs font-bold bg-[#FFBD00] hover:bg-[#FF7C00] text-[#1C1C1C] hover:text-white rounded-full flex items-center gap-1.5 transition-colors"
-            >
-              <Save className="w-4 h-4" />
-              <span>{editingProject ? 'Lưu cập nhật dự án' : 'Thêm dự án vào website'}</span>
-            </button>
+              <option value="residential">Combo hộ gia đình</option>
+              <option value="hybrid">Combo lưu trữ Hybrid</option>
+              <option value="commercial">Combo nhà xưởng &amp; C&amp;I</option>
+              <option value="lighting">Combo chiếu sáng Solar</option>
+            </select>
           </div>
-        </form>
-      </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Công suất / Cấu hình chính
+            </label>
+            <input
+              type="text"
+              value={projCapacity}
+              onChange={(e) => setProjCapacity(e.target.value)}
+              placeholder="VD: 6 kWp + Pin lưu trữ 5.12kWh"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Đối tượng phù hợp / Giá tham khảo
+            </label>
+            <input
+              type="text"
+              value={projLocation}
+              onChange={(e) => setProjLocation(e.target.value)}
+              placeholder="VD: Phù hợp hóa đơn điện 2 - 4 triệu/tháng"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Chế độ bảo hành / Thời gian lắp
+            </label>
+            <input
+              type="text"
+              value={projDate}
+              onChange={(e) => setProjDate(e.target.value)}
+              placeholder="VD: Bảo hành tới 12 năm - Lắp trong 1 ngày"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:outline-none"
+            />
+          </div>
+          <div className="sm:col-span-2 lg:col-span-3">
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Hiệu quả tiết kiệm điện hàng tháng
+            </label>
+            <input
+              type="text"
+              value={projSaving}
+              onChange={(e) => setProjSaving(e.target.value)}
+              placeholder="VD: Giảm 70 - 85% hóa đơn tiền điện (~2.5 - 3.5 triệu VNĐ/tháng)"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:outline-none"
+            />
+          </div>
+
+          {/* INTERACTIVE PRODUCT SELECTOR FOR COMBO */}
+          <div className="sm:col-span-2 lg:col-span-3 bg-amber-50/60 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-black text-slate-900 uppercase flex items-center gap-2">
+                  <Package className="w-4 h-4 text-amber-600" />
+                  CHỌN CÁC SẢN PHẨM ĐƯA VÀO COMBO ({projComboProducts.length} sản phẩm đã chọn)
+                </h4>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Tìm và nhấp chọn các sản phẩm từ kho hàng bên dưới, sau đó điều chỉnh số lượng tương ứng trong gói Combo.
+                </p>
+              </div>
+            </div>
+
+            {/* Selected Products List */}
+            {projComboProducts.length > 0 ? (
+              <div className="space-y-2 bg-white p-3.5 rounded-xl border border-amber-200 shadow-xs">
+                <div className="text-[11px] font-bold text-amber-800 uppercase tracking-wider mb-1">
+                  DANH SÁCH THIẾT BỊ ĐÃ CHỌN TRONG COMBO:
+                </div>
+                <div className="divide-y divide-slate-100">
+                  {projComboProducts.map((item) => {
+                    const product = productMap.get(item.productId);
+                    const thumb =
+                      (Array.isArray(product?.images) && product?.images[0]) ||
+                      product?.imageUrl;
+                    return (
+                      <div
+                        key={item.productId}
+                        className="py-2.5 first:pt-1 last:pb-1 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <div className="w-11 h-11 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
+                            {thumb ? (
+                              <img
+                                src={thumb}
+                                alt={product?.name || item.productId}
+                                className="w-full h-full object-contain p-0.5"
+                              />
+                            ) : (
+                              <ProductSvgThumbnail
+                                type={product?.svgType || 'panel'}
+                                name={product?.name || 'Thiết bị Solar'}
+                              />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                              {product ? product.name : `Sản phẩm (${item.productId})`}
+                            </p>
+                            <p className="text-[11px] text-slate-500">
+                              {product ? `${product.brand} • Mã: ${product.sku}` : 'Sản phẩm trong kho'}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-xs font-semibold text-slate-600">Số lượng:</span>
+                          <div className="flex items-center border border-slate-300 rounded-lg bg-slate-50 overflow-hidden">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleUpdateComboProductQty(item.productId, item.quantity - 1)
+                              }
+                              className="px-2 py-1 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
+                              title="Giảm số lượng"
+                            >
+                              <Minus className="w-3.5 h-3.5" />
+                            </button>
+                            <input
+                              type="number"
+                              min={1}
+                              value={item.quantity}
+                              onChange={(e) =>
+                                handleUpdateComboProductQty(
+                                  item.productId,
+                                  parseInt(e.target.value, 10) || 1
+                                )
+                              }
+                              className="w-12 text-center text-xs font-black text-slate-900 bg-white py-1 border-x border-slate-300 focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleUpdateComboProductQty(item.productId, item.quantity + 1)
+                              }
+                              className="px-2 py-1 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
+                              title="Tăng số lượng"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                          <span className="text-xs text-slate-500 min-w-[32px]">
+                            {product?.unit || 'cái'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveProductFromCombo(item.productId)}
+                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                            title="Xóa khỏi combo"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div className="bg-white/80 border border-dashed border-amber-300 rounded-xl p-4 text-center text-xs text-slate-500">
+                Chưa có sản phẩm nào được chọn vào Combo. Hãy tìm và bấm nút <strong>"+ Thêm vào Combo"</strong> ở danh sách bên dưới.
+              </div>
+            )}
+
+            {/* Search & Filter Catalog to Pick Products */}
+            <div className="space-y-2.5 pt-2">
+              <div className="grid sm:grid-cols-3 gap-2.5">
+                <div className="sm:col-span-2 relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={pickerSearch}
+                    onChange={(e) => setPickerSearch(e.target.value)}
+                    placeholder="Gõ tên sản phẩm, hãng hoặc mã SKU để tìm thêm vào combo..."
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:border-amber-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <select
+                    value={pickerCategory}
+                    onChange={(e) => setPickerCategory(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:border-amber-500 focus:outline-none"
+                  >
+                    <option value="all">Tất cả danh mục ({products.length})</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="max-h-60 overflow-y-auto bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+                {pickerFilteredProducts.length === 0 ? (
+                  <div className="p-4 text-center text-xs text-slate-500">
+                    Không tìm thấy sản phẩm phù hợp với từ khóa.
+                  </div>
+                ) : (
+                  pickerFilteredProducts.map((prod) => {
+                    const selectedItem = projComboProducts.find(
+                      (cp) => cp.productId === prod.id
+                    );
+                    const thumb =
+                      (Array.isArray(prod.images) && prod.images[0]) || prod.imageUrl;
+
+                    return (
+                      <div
+                        key={prod.id}
+                        className="p-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                          <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
+                            {thumb ? (
+                              <img
+                                src={thumb}
+                                alt={prod.name}
+                                className="w-full h-full object-contain p-0.5"
+                              />
+                            ) : (
+                              <ProductSvgThumbnail type={prod.svgType} name={prod.name} />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold text-slate-800 truncate">
+                              {prod.name}
+                            </p>
+                            <p className="text-[11px] text-slate-500 truncate">
+                              {prod.brand} • SKU: {prod.sku}
+                            </p>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleAddProductToCombo(prod.id)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1 ${
+                            selectedItem
+                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200'
+                              : 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs'
+                          }`}
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          {selectedItem
+                            ? `Đã chọn (${selectedItem.quantity} ${prod.unit || 'cái'})`
+                            : 'Thêm vào Combo'}
+                        </button>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* MULTIPLE IMAGE UPLOADER FOR COMBO */}
+          <div className="sm:col-span-2 lg:col-span-3">
+            <MultiImageInput
+              label="Bộ sưu tập hình ảnh thực tế của Combo (Tải lên nhiều ảnh từ máy hoặc dán link ảnh)"
+              images={projImages}
+              onChange={setProjImages}
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Mô tả chi tiết gói Combo lắp đặt
+            </label>
+            <textarea
+              rows={3}
+              value={projDesc}
+              onChange={(e) => setProjDesc(e.target.value)}
+              placeholder="Mô tả nguyên lý hoạt động, ưu điểm nổi bật và lợi ích khi lắp đặt gói Combo này..."
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Vật tư phụ &amp; phụ kiện đi kèm (Mỗi dòng 1 mục)
+            </label>
+            <textarea
+              rows={3}
+              value={projEquipmentText}
+              onChange={(e) => setProjEquipmentText(e.target.value)}
+              placeholder={`Khung ray nhôm Anode AL6005-T5\nTủ điện DC/AC tích hợp ATS\nDây cáp Solar 4.0mm2 & đầu MC4`}
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            onClick={resetForm}
+            className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-100 cursor-pointer"
+          >
+            Hủy bỏ
+          </button>
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm cursor-pointer"
+          >
+            <Save className="w-4 h-4" />
+            Lưu gói Combo lắp đặt
+          </button>
+        </div>
+      </form>
     );
   };
 
-  const allProjects = projects || [];
-  const currentProjectIndex = selectedProject
-    ? allProjects.findIndex((p) => p.id === selectedProject.id)
-    : -1;
-  const relatedProjects = selectedProject
-    ? allProjects.filter((p) => p.id !== selectedProject.id).slice(0, 3)
-    : [];
+  // ============================================================================
+  // STANDALONE FULL-SCREEN COMBO DETAIL PAGE (/combo-lap-dat/:slug)
+  // ============================================================================
+  if (selectedProject) {
+    const gallery =
+      Array.isArray(selectedProject.images) && selectedProject.images.length > 0
+        ? selectedProject.images.filter(Boolean)
+        : selectedProject.imageUrl
+        ? [selectedProject.imageUrl]
+        : [];
+    const safeIdx = detailImageIdx >= gallery.length ? 0 : detailImageIdx;
+    const currentImage = gallery[safeIdx];
 
-  // ================= FULL-SCREEN STANDALONE PROJECT PAGE =================
-  if (currentPage === 'projects' && selectedProject) {
-    const imgs = getProjectImages(selectedProject);
-    const safeIdx = imgs.length > 0 ? Math.min(lightboxIdx, imgs.length - 1) : 0;
+    const resolvedComboProducts = (selectedProject.comboProducts || []).map((cp) => ({
+      selection: cp,
+      product: productMap.get(cp.productId)
+    }));
+
+    const otherCombos = projects.filter((p) => p.id !== selectedProject.id).slice(0, 3);
 
     return (
-      <section className="min-h-[calc(100vh-5rem)] py-6 sm:py-10 bg-white">
-        <div className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8">
-          {/* Top Navigation & Admin Action Bar */}
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={handleCloseProjectPage}
-              className="apple-glass-pill px-4 py-2.5 rounded-full text-[#1C1C1C] hover:bg-[#FFF2D0] text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors"
+      <section className="py-8 sm:py-12 bg-slate-50 min-h-screen">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Top Breadcrumb & Back Button */}
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <a
+              href="/combo-lap-dat"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+                e.preventDefault();
+                closeProjectPage();
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm border border-slate-200/80 shadow-xs transition-all cursor-pointer"
             >
-              <ChevronLeft className="w-4 h-4 text-[#FF7C00]" />
-              <span>Quay lại tất cả dự án tiêu biểu</span>
-            </button>
+              <ArrowLeft className="w-4 h-4 text-amber-600" />
+              Quay lại danh sách Combo lắp đặt
+            </a>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {isAdmin && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenEditProject(selectedProject)}
-                    className="px-3.5 py-2 rounded-full bg-[#FFBD00] hover:bg-[#FF7C00] text-[#1C1C1C] hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                    <span>Sửa / thêm ảnh dự án</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteProject(selectedProject)}
-                    className="px-3.5 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Xóa dự án</span>
-                  </button>
-                </>
-              )}
-            </div>
+            {isAdminEditMode && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={(e) => handleOpenEditForm(selectedProject, e)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-sm cursor-pointer"
+                >
+                  <Edit3 className="w-4 h-4" />
+                  Sửa gói Combo này
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    deleteProject(selectedProject.id, () => {
+                      closeProjectPage();
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-sm cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Xóa Combo
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* Inline Admin Edit Form if opened on this page */}
-          {renderAdminProjectForm()}
+          {renderAdminComboForm()}
 
-          {/* Full-Screen Project Card in Apple Frosted Glass Bubble */}
-          <article className="apple-glass-card rounded-3xl sm:rounded-[2.25rem] overflow-hidden">
-            {/* Project Header Banner */}
-            <div className="px-5 sm:px-10 pt-6 sm:pt-10 pb-6 bg-gradient-to-r from-[#FEFBF3] via-[#FAF5EA] to-white border-b border-black/6">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#FF7C00] uppercase tracking-wide">
-                  <Award className="w-4 h-4 text-[#FF7C00] shrink-0" />
-                  <span>{getCategoryLabel(selectedProject.category)}</span>
+          {/* Main Combo Article Card */}
+          <article className="bg-white rounded-3xl border border-slate-200/90 shadow-lg overflow-hidden">
+            {/* Hero Image Gallery */}
+            <div className="relative bg-slate-950">
+              <div
+                onClick={() => {
+                  if (gallery.length > 0) setIsZoomOpen(true);
+                }}
+                className={`relative h-72 sm:h-[420px] lg:h-[480px] w-full overflow-hidden ${
+                  gallery.length > 0 ? 'cursor-zoom-in group/heroimg' : ''
+                }`}
+              >
+                {gallery.length > 0 ? (
+                  <>
+                    <img
+                      src={currentImage}
+                      alt={selectedProject.title}
+                      className="w-full h-full object-contain sm:object-cover object-center bg-slate-950 transition-transform duration-500 group-hover/heroimg:scale-[1.02]"
+                    />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsZoomOpen(true);
+                      }}
+                      className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-bold backdrop-blur-md border border-white/15 shadow-lg cursor-pointer"
+                    >
+                      <ZoomIn className="w-4 h-4 text-amber-400" />
+                      Phóng to ảnh
+                    </button>
+                  </>
+                ) : (
+                  <ProjectIllustration
+                    type={selectedProject.svgType}
+                    imageUrl={selectedProject.imageUrl}
+                    images={selectedProject.images}
+                    title={selectedProject.title}
+                    enableCarousel={false}
+                  />
+                )}
+
+                {gallery.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDetailImageIdx((prev) => (prev - 1 + gallery.length) % gallery.length);
+                      }}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white flex items-center justify-center transition-all z-20 shadow-lg border border-white/15 cursor-pointer"
+                      title="Ảnh trước"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDetailImageIdx((prev) => (prev + 1) % gallery.length);
+                      }}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white flex items-center justify-center transition-all z-20 shadow-lg border border-white/15 cursor-pointer"
+                      title="Ảnh tiếp theo"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </>
+                )}
+
+                <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2 z-20">
+                  <span className="px-3.5 py-1.5 rounded-full bg-slate-900/85 backdrop-blur-md text-white text-xs font-bold border border-white/15 uppercase">
+                    {getCategoryLabel(selectedProject.category)}
+                  </span>
+                  <span className="px-3.5 py-1.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black flex items-center gap-1.5 shadow-md">
+                    <Zap className="w-3.5 h-3.5" />
+                    {selectedProject.capacity}
+                  </span>
                 </div>
-                <span className="px-3.5 py-1 rounded-full bg-[#FFBD00] text-[#1C1C1C] text-xs sm:text-sm font-extrabold">
-                  Công suất: {selectedProject.capacity}
-                </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1C1C1C] font-heading leading-tight">
-                {toSentenceCase(selectedProject.title)}
-              </h1>
-
-              <div className="mt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm text-[#747474]">
-                <span className="flex items-center gap-1.5 font-semibold text-[#363636]">
-                  <MapPin className="w-4 h-4 text-[#FF7C00]" />
-                  Địa điểm: {selectedProject.location}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-[#FF7C00]" />
-                  Hoàn thành: {selectedProject.completionDate}
-                </span>
-              </div>
+              {/* Thumbnail Strip when multiple images exist */}
+              {gallery.length > 1 && (
+                <div className="bg-slate-900/95 border-t border-white/10 px-4 sm:px-6 py-3 flex items-center gap-2.5 overflow-x-auto">
+                  <span className="text-xs font-bold text-slate-400 flex items-center gap-1.5 shrink-0 mr-1">
+                    <Images className="w-4 h-4 text-amber-400" />
+                    {gallery.length} ảnh thực tế:
+                  </span>
+                  {gallery.map((imgUrl, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setDetailImageIdx(idx)}
+                      className={`relative w-16 h-12 sm:w-20 sm:h-14 rounded-lg overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
+                        idx === safeIdx
+                          ? 'border-amber-400 scale-105 shadow-md'
+                          : 'border-transparent opacity-60 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={imgUrl}
+                        alt={`${selectedProject.title} - ảnh ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* Project Main Body */}
-            <div className="p-5 sm:p-10 space-y-7">
-              {/* Project Image Gallery */}
-              {imgs.length > 0 ? (
-                <div className="space-y-3">
-                  <div className="apple-glass-inner relative rounded-2xl overflow-hidden aspect-16/9 max-h-[540px] flex items-center justify-center">
-                    <img
-                      src={imgs[safeIdx]}
-                      alt={toSentenceCase(selectedProject.title)}
-                      className="w-full h-full object-contain"
-                    />
-                    {imgs.length > 1 && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setLightboxIdx((prev) => (prev - 1 + imgs.length) % imgs.length)
-                          }
-                          className="apple-glass-pill absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full text-[#1C1C1C] flex items-center justify-center"
-                        >
-                          <ChevronLeft className="w-5 h-5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setLightboxIdx((prev) => (prev + 1) % imgs.length)
-                          }
-                          className="apple-glass-pill absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full text-[#1C1C1C] flex items-center justify-center"
-                        >
-                          <ChevronRight className="w-5 h-5" />
-                        </button>
-                        <div className="apple-glass-pill absolute bottom-3 right-3 px-3 py-1 rounded-full text-[#1C1C1C] text-xs font-mono font-semibold">
-                          Ảnh {safeIdx + 1} / {imgs.length}
-                        </div>
-                      </>
-                    )}
+            {/* Combo Body Content */}
+            <div className="p-6 sm:p-10">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 leading-tight mb-6">
+                {selectedProject.title}
+              </h1>
+
+              {/* Key Metrics Row */}
+              <div className="grid sm:grid-cols-3 gap-4 mb-8">
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+                    <MapPin className="w-5 h-5 text-amber-600" />
+                  </div>
+                  <div>
+                    <span className="text-xs text-slate-500 block font-medium">
+                      Đối tượng &amp; phạm vi áp dụng
+                    </span>
+                    <span className="text-sm font-bold text-slate-900">
+                      {selectedProject.location}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center shrink-0">
+                    <Calendar className="w-5 h-5 text-blue-600" />
+                  </div>
+                  <div>
+                    <span className="text-xs text-slate-500 block font-medium">
+                      Chế độ bảo hành &amp; thi công
+                    </span>
+                    <span className="text-sm font-bold text-slate-900">
+                      {selectedProject.completionDate}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                    <TrendingDown className="w-5 h-5 text-emerald-700" />
+                  </div>
+                  <div>
+                    <span className="text-xs text-emerald-700 block font-bold uppercase tracking-wider">
+                      HIỆU QUẢ TIẾT KIỆM ĐIỆN
+                    </span>
+                    <span className="text-sm font-black text-emerald-950">
+                      {selectedProject.estimatedSaving}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* DANH SÁCH SẢN PHẨM TRONG COMBO */}
+              {resolvedComboProducts.length > 0 && (
+                <div className="mb-10">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h2 className="text-base sm:text-lg font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                      <Package className="w-5 h-5 text-amber-600" />
+                      DANH SÁCH THIẾT BỊ CHÍNH TRONG GÓI COMBO ({resolvedComboProducts.length} hạng mục)
+                    </h2>
+                    <span className="text-xs text-slate-500">
+                      Nhấp vào từng sản phẩm để xem thông số kỹ thuật chi tiết
+                    </span>
                   </div>
 
-                  {imgs.length > 1 && (
-                    <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
-                      {imgs.map((imgUrl, i) => (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() => setLightboxIdx(i)}
-                          className={`w-20 h-14 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
-                            safeIdx === i
-                              ? 'border-[#FFBD00] ring-2 ring-[#FFBD00]/40 opacity-100'
-                              : 'border-white/80 opacity-65 hover:opacity-100'
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    {resolvedComboProducts.map(({ selection, product }) => {
+                      const thumb =
+                        (Array.isArray(product?.images) && product?.images[0]) ||
+                        product?.imageUrl;
+
+                      return (
+                        <div
+                          key={selection.productId}
+                          onClick={() => {
+                            if (product) openProductPage(product);
+                          }}
+                          className={`group rounded-2xl border border-slate-200 bg-white hover:border-amber-400 hover:shadow-md p-4 flex items-center gap-4 transition-all ${
+                            product ? 'cursor-pointer' : ''
                           }`}
                         >
-                          <img src={imgUrl} alt="" className="w-full h-full object-cover" />
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="apple-glass-inner rounded-2xl overflow-hidden aspect-16/7 max-h-[300px] flex flex-col items-center justify-center p-8 text-[#1C1C1C] text-center">
-                  <Award className="w-12 h-12 text-[#FF7C00] mb-3" />
-                  <div className="text-sm sm:text-base font-bold">
-                    {toSentenceCase(selectedProject.title)}
-                  </div>
-                  <div className="text-xs text-[#747474] mt-1">
-                    {selectedProject.location} · Công suất:{' '}
-                    <span className="text-[#FF7C00] font-bold">{selectedProject.capacity}</span>
+                          <div className="w-20 h-20 rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden shrink-0 flex items-center justify-center p-1.5">
+                            {thumb ? (
+                              <img
+                                src={thumb}
+                                alt={product?.name || selection.productId}
+                                className="w-full h-full object-contain group-hover:scale-105 transition-transform"
+                              />
+                            ) : (
+                              <ProductSvgThumbnail
+                                type={product?.svgType || 'panel'}
+                                name={product?.name || 'Thiết bị Solar'}
+                              />
+                            )}
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                              <span className="px-2.5 py-0.5 rounded-md bg-amber-500 text-slate-950 text-xs font-black">
+                                Số lượng: {selection.quantity} {product?.unit || 'cái'}
+                              </span>
+                              {product?.brand && (
+                                <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">
+                                  {product.brand}
+                                </span>
+                              )}
+                            </div>
+
+                            <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-amber-600 transition-colors line-clamp-2">
+                              {product ? product.name : `Thiết bị mã ${selection.productId}`}
+                            </h3>
+
+                            {product && (
+                              <div className="mt-1.5 flex items-center justify-between text-xs text-slate-500">
+                                <span>Mã SKU: {product.sku}</span>
+                                <span className="inline-flex items-center gap-1 font-bold text-amber-600 group-hover:translate-x-0.5 transition-transform">
+                                  Xem thiết bị
+                                  <ExternalLink className="w-3.5 h-3.5" />
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
 
-              {/* Key Project Highlights Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                <div className="p-4 rounded-2xl apple-glass-inner">
-                  <div className="text-[11px] font-bold text-[#747474] uppercase tracking-wide">
-                    CÔNG SUẤT HỆ THỐNG
-                  </div>
-                  <div className="text-sm sm:text-base font-extrabold text-[#FF7C00] mt-1">
-                    {selectedProject.capacity}
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl apple-glass-inner">
-                  <div className="text-[11px] font-bold text-[#747474] uppercase tracking-wide">
-                    ĐỊA ĐIỂM LẮP ĐẶT
-                  </div>
-                  <div className="text-sm sm:text-base font-bold text-[#1C1C1C] mt-1">
-                    {selectedProject.location}
+              {/* Detailed Description & Auxiliary Equipment */}
+              <div className="grid lg:grid-cols-12 gap-8 items-start">
+                <div className="lg:col-span-7 space-y-4">
+                  <h2 className="text-lg font-black text-slate-900 uppercase tracking-wider">
+                    CHI TIẾT GÓI COMBO &amp; NGUYÊN LÝ VẬN HÀNH
+                  </h2>
+                  <div className="text-slate-700 text-base leading-relaxed whitespace-pre-line bg-slate-50/70 p-5 sm:p-6 rounded-2xl border border-slate-200/70">
+                    {selectedProject.description}
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl apple-glass-inner">
-                  <div className="text-[11px] font-bold text-[#747474] uppercase tracking-wide">
-                    THỜI GIAN NGHIỆM THU
-                  </div>
-                  <div className="text-sm sm:text-base font-bold text-[#1C1C1C] mt-1">
-                    {selectedProject.completionDate}
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[#FEFBF3] border border-[#FFBD00]/50">
-                  <div className="text-[11px] font-bold text-[#1C1C1C] uppercase tracking-wide">
-                    HIỆU QUẢ SINH ĐIỆN &amp; TIẾT KIỆM
-                  </div>
-                  <div className="text-sm sm:text-base font-extrabold text-[#FF7C00] mt-1">
-                    {selectedProject.estimatedSaving}
-                  </div>
-                </div>
-              </div>
-
-              {/* Project Description Paragraphs */}
-              <div className="space-y-3">
-                <h2 className="text-lg sm:text-xl font-bold text-[#1C1C1C] font-heading uppercase">
-                  THÔNG TIN CHI TIẾT &amp; GIẢI PHÁP KỸ THUẬT
-                </h2>
-                <div className="space-y-3 text-base sm:text-lg text-[#363636] leading-relaxed">
-                  {(selectedProject.description || '')
-                    .split('\n')
-                    .map((line, i) => {
-                      const trimmed = line.trim();
-                      if (!trimmed) return null;
-                      return <p key={i}>{trimmed}</p>;
-                    })}
-                </div>
-              </div>
-
-              {/* Key Equipment Checklist */}
-              {Array.isArray(selectedProject.keyEquipment) &&
-                selectedProject.keyEquipment.length > 0 && (
-                  <div className="p-5 sm:p-6 rounded-2xl apple-glass-inner">
-                    <h2 className="text-base sm:text-lg font-bold text-[#1C1C1C] font-heading uppercase mb-3.5">
-                      CẤU HÌNH THIẾT BỊ CHÍNH SỬ DỤNG TRONG DỰ ÁN
-                    </h2>
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm sm:text-base text-[#363636]">
-                      {selectedProject.keyEquipment.map((eq, idx) => (
+                <div className="lg:col-span-5 bg-slate-900 text-white p-6 sm:p-7 rounded-2xl shadow-md">
+                  <h2 className="text-sm font-black text-amber-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4" />
+                    VẬT TƯ PHỤ &amp; HẠNG MỤC TRỌN GÓI ĐI KÈM
+                  </h2>
+                  {selectedProject.keyEquipment && selectedProject.keyEquipment.length > 0 ? (
+                    <ul className="space-y-3">
+                      {selectedProject.keyEquipment.map((item, idx) => (
                         <li
                           key={idx}
-                          className="flex items-start gap-2.5 apple-glass-pill p-3 rounded-xl"
+                          className="flex items-start gap-2.5 text-sm text-slate-200 font-medium"
                         >
-                          <CheckCircle className="w-5 h-5 text-[#FF7C00] shrink-0 mt-0.5" />
-                          <span className="font-medium text-[#1C1C1C]">{eq}</span>
+                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                          <span>{item}</span>
                         </li>
                       ))}
                     </ul>
-                  </div>
-                )}
+                  ) : (
+                    <p className="text-sm text-slate-300">
+                      Bao gồm đầy đủ phụ kiện khung giàn nhôm, dây cáp DC Solar, tủ điện bảo vệ và hướng dẫn kỹ thuật lắp đặt đồng bộ.
+                    </p>
+                  )}
 
-              {/* Consultation CTA inside Full-Screen Project Page */}
-              <div className="p-6 rounded-3xl bg-gradient-to-r from-[#FEFBF3] via-[#FAF5EA] to-[#FFF2D0]/60 border border-[#FFBD00]/50 text-[#1C1C1C] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#FF7C00] uppercase">
-                    <Award className="w-4 h-4 text-[#FF7C00]" />
-                    <span>KHẢO SÁT &amp; BÁO GIÁ CẤU HÌNH TƯƠNG TỰ</span>
+                  <div className="mt-6 pt-6 border-t border-slate-800 space-y-3">
+                    <p className="text-xs text-slate-400">
+                      Bạn muốn tùy chỉnh số lượng tấm pin, nâng cấp dung lượng lưu trữ hoặc nhận báo giá trọn gói cho gói Combo này?
+                    </p>
+                    <a
+                      href={`https://zalo.me/${companyInfo.hotlineZalo.replace(/\D/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition-all shadow-md"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      Nhận báo giá Combo qua Zalo ({companyInfo.hotlineZalo})
+                    </a>
                   </div>
-                  <p className="text-xs sm:text-sm text-[#363636] mt-1">
-                    Bạn muốn lắp đặt hệ thống tương tự dự án &ldquo;{toSentenceCase(selectedProject.title)}&rdquo;? Liên hệ ngay kỹ sư Đức Vinh Solar để nhận bản vẽ và báo giá trọn gói.
-                  </p>
                 </div>
-                <a
-                  href={`https://zalo.me/${companyInfo.hotlineZalo}?text=${encodeURIComponent(
-                    'Tôi muốn tư vấn giải pháp tương tự dự án: ' + toSentenceCase(selectedProject.title)
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-5 py-3 bg-[#FFBD00] hover:bg-[#FF7C00] text-[#1C1C1C] hover:text-white font-extrabold text-xs sm:text-sm rounded-full shrink-0 flex items-center justify-center gap-2 transition-colors"
-                >
-                  <Phone className="w-4 h-4" />
-                  <span>Tư vấn Zalo: {companyInfo.hotlineZalo}</span>
-                </a>
               </div>
-            </div>
-
-            {/* Bottom Prev / Next Project Navigation Bar */}
-            <div className="px-5 sm:px-10 py-4 bg-white/60 border-t border-black/6 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                {currentProjectIndex > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => handleOpenProject(allProjects[currentProjectIndex - 1])}
-                    className="apple-glass-pill px-4 py-2 text-xs sm:text-sm font-bold text-[#1C1C1C] hover:bg-[#FFF2D0] rounded-full flex items-center gap-1.5 transition-colors"
-                  >
-                    <ChevronLeft className="w-4 h-4 text-[#FF7C00]" />
-                    <span>Dự án trước</span>
-                  </button>
-                )}
-                {currentProjectIndex >= 0 && currentProjectIndex < allProjects.length - 1 && (
-                  <button
-                    type="button"
-                    onClick={() => handleOpenProject(allProjects[currentProjectIndex + 1])}
-                    className="apple-glass-pill px-4 py-2 text-xs sm:text-sm font-bold text-[#1C1C1C] hover:bg-[#FFF2D0] rounded-full flex items-center gap-1.5 transition-colors"
-                  >
-                    <span>Dự án tiếp theo</span>
-                    <ChevronRight className="w-4 h-4 text-[#FF7C00]" />
-                  </button>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleCloseProjectPage}
-                className="px-5 py-2 text-xs sm:text-sm font-bold bg-[#FFBD00] hover:bg-[#FF7C00] text-[#1C1C1C] hover:text-white rounded-full transition-colors"
-              >
-                Xem tất cả dự án tiêu biểu
-              </button>
             </div>
           </article>
 
-          {/* Related Projects Section with Apple Frosted Glass Bubble Cards */}
-          {relatedProjects.length > 0 && (
-            <div className="mt-10 relative">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg sm:text-xl font-extrabold text-[#1C1C1C] font-heading uppercase">
-                  DỰ ÁN TIÊU BIỂU KHÁC
+          {/* Other Combos */}
+          {otherCombos.length > 0 && (
+            <div className="mt-12">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-black text-slate-900 uppercase">
+                  CÁC GÓI COMBO LẮP ĐẶT KHÁC
                 </h2>
-                <button
-                  type="button"
-                  onClick={handleCloseProjectPage}
-                  className="text-xs sm:text-sm font-bold text-[#FF7C00] hover:text-[#1C1C1C] flex items-center gap-1"
+                <a
+                  href="/combo-lap-dat"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+                    e.preventDefault();
+                    closeProjectPage();
+                  }}
+                  className="text-sm font-bold text-amber-600 hover:text-amber-700 cursor-pointer"
                 >
-                  <span>Xem tất cả</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+                  Xem tất cả ({projects.length}) &rarr;
+                </a>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {relatedProjects.map((proj) => {
-                  const projImgs = getProjectImages(proj);
-                  const coverImg = projImgs[0];
-                  return (
-                    <motion.div
-                      key={proj.id}
-                      whileHover={{ y: -6 }}
-                      whileTap={{ scale: 0.99 }}
-                      onClick={() => handleOpenProject(proj)}
-                      className="apple-glass-card rounded-[2rem] p-3 flex flex-col justify-between cursor-pointer group overflow-hidden"
-                    >
+              <div className="grid md:grid-cols-3 gap-6">
+                {otherCombos.map((proj) => (
+                  <div
+                    key={proj.id}
+                    onClick={() => openProjectPage(proj)}
+                    className="apple-glass-card rounded-2xl overflow-hidden group cursor-pointer flex flex-col"
+                  >
+                    <div className="h-44 relative overflow-hidden">
+                      <ProjectIllustration
+                        type={proj.svgType}
+                        imageUrl={proj.imageUrl}
+                        images={proj.images}
+                        title={proj.title}
+                        enableCarousel={false}
+                      />
+                      <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-black">
+                        {proj.capacity}
+                      </div>
+                    </div>
+                    <div className="p-4 flex-1 flex flex-col justify-between">
                       <div>
-                        <div className="apple-glass-inner relative aspect-16/10 rounded-[1.4rem] overflow-hidden mb-3">
-                          {coverImg ? (
-                            <img
-                              src={coverImg}
-                              alt={toSentenceCase(proj.title)}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-[#FF7C00]">
-                              <Award className="w-8 h-8" />
-                            </div>
-                          )}
-                          <span className="apple-glass-pill absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-[#1C1C1C]">
-                            {proj.capacity}
-                          </span>
-                        </div>
-                        <div className="px-1.5">
-                          <span className="text-[11px] font-bold text-[#747474] flex items-center gap-1">
-                            <MapPin className="w-3 h-3 shrink-0 text-[#FF7C00]" />
-                            <span className="truncate">{proj.location}</span>
-                          </span>
-                          <h3 className="text-sm sm:text-base font-bold text-[#1C1C1C] group-hover:text-[#FF7C00] line-clamp-2 mt-1 font-heading">
-                            {toSentenceCase(proj.title)}
-                          </h3>
-                        </div>
+                        <h3 className="font-bold text-slate-900 text-sm group-hover:text-amber-600 transition-colors line-clamp-2 mb-2">
+                          {proj.title}
+                        </h3>
+                        <p className="text-xs text-slate-500 flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                          <span className="truncate">{proj.location}</span>
+                        </p>
                       </div>
-                      <div className="px-1.5 pt-3 mt-2 border-t border-black/6 flex items-center justify-between text-xs text-[#747474]">
-                        <span>{proj.completionDate}</span>
-                        <span className="apple-glass-pill px-3 py-1 rounded-full font-bold text-[#1C1C1C] group-hover:bg-[#FFBD00] transition-colors">
-                          Xem dự án &rarr;
-                        </span>
-                      </div>
-                    </motion.div>
-                  );
-                })}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
         </div>
+
+        {/* FULL-SCREEN IMAGE ZOOM LIGHTBOX */}
+        {isZoomOpen &&
+          gallery.length > 0 &&
+          typeof document !== 'undefined' &&
+          createPortal(
+            <div
+              onClick={() => setIsZoomOpen(false)}
+              className="fixed inset-0 z-[999] bg-black/95 flex flex-col items-center justify-center p-3 sm:p-6 select-none"
+            >
+              <div className="absolute top-4 right-4 z-30 flex items-center gap-2">
+                {gallery.length > 1 && (
+                  <span className="px-3 py-1.5 rounded-full bg-white/10 text-white text-xs font-bold">
+                    Ảnh {safeIdx + 1} / {gallery.length}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsZoomOpen(false);
+                  }}
+                  className="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                  Đóng
+                </button>
+              </div>
+
+              {gallery.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDetailImageIdx((prev) => (prev - 1 + gallery.length) % gallery.length);
+                    }}
+                    className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer z-30"
+                    title="Ảnh trước"
+                  >
+                    <ChevronLeft className="w-6 h-6" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDetailImageIdx((prev) => (prev + 1) % gallery.length);
+                    }}
+                    className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer z-30"
+                    title="Ảnh tiếp theo"
+                  >
+                    <ChevronRight className="w-6 h-6" />
+                  </button>
+                </>
+              )}
+
+              <img
+                src={currentImage}
+                alt={selectedProject.title}
+                onClick={(e) => e.stopPropagation()}
+                className="max-w-[95vw] max-h-[85vh] object-contain rounded-lg shadow-2xl"
+              />
+            </div>,
+            document.body
+          )}
       </section>
     );
   }
 
+  // ============================================================================
+  // MAIN COMBO LISTING VIEW (/combo-lap-dat or Home section)
+  // ============================================================================
   return (
-    <section id="projects-section" className="py-8 sm:py-14 bg-white">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        {/* Section Header Bar */}
-        <ScrollReveal y={22}>
-          <div className="bg-gradient-to-r from-[#FEFBF3] via-[#FAF5EA] to-white border border-[#DEDEDE] shadow-[0_8px_24px_-10px_rgba(28,28,28,0.06)] rounded-[2rem] sm:rounded-[2.25rem] p-5 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-5 mb-6 sm:mb-8 overflow-hidden">
-            <div className="min-w-0">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#FF7C00] tracking-wider uppercase mb-2 px-3 py-1 rounded-full bg-white border border-[#DEDEDE]">
-                <Award className="w-4 h-4 text-[#FF7C00] shrink-0" />
-                <span>NĂNG LỰC THI CÔNG THỰC TẾ</span>
-              </div>
-              <h2 className="text-xl sm:text-3xl lg:text-4xl font-extrabold text-[#1C1C1C] font-heading uppercase break-words">
-                DỰ ÁN TIÊU BIỂU ĐÃ THỰC HIỆN
-              </h2>
-              <p className="text-xs sm:text-sm text-[#747474] mt-2 max-w-2xl break-words">
-                Minh chứng thực tế về chất lượng vật tư chính hãng, thẩm mỹ lắp đặt chuẩn kỹ thuật và hiệu quả sinh điện cao cho khách hàng của Đức Vinh Solar. Ấn vào từng dự án để xem trang chi tiết toàn màn hình.
-              </p>
+    <section id="projects-section" className="py-16 bg-slate-100/60 border-t border-slate-200/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-3">
+              <Package className="w-3.5 h-3.5" />
+              CẤU HÌNH ĐỒNG BỘ &amp; TỐI ƯU CHI PHÍ
             </div>
-
-            <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto min-w-0">
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={handleOpenAddProject}
-                  className="px-4 py-2 bg-[#FFBD00] hover:bg-[#FF7C00] text-[#1C1C1C] hover:text-white text-xs font-bold rounded-full flex items-center gap-1.5 shrink-0 transition-colors"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Thêm dự án mới</span>
-                </button>
-              )}
-
-              {/* Category Filter Capsule */}
-              <div className="flex items-center gap-1.5 p-1.5 bg-white border border-[#DEDEDE] rounded-2xl sm:rounded-full overflow-x-auto max-w-full scrollbar-none">
-                <button
-                  onClick={() => setActiveFilter('all')}
-                  className={`px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap shrink-0 ${
-                    activeFilter === 'all'
-                      ? 'bg-[#FFBD00] text-[#1C1C1C] font-bold shadow-2xs'
-                      : 'text-[#363636] hover:text-[#1C1C1C] hover:bg-[#FEFBF3]'
-                  }`}
-                >
-                  Tất cả ({projects.length})
-                </button>
-                <button
-                  onClick={() => setActiveFilter('residential')}
-                  className={`px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap shrink-0 ${
-                    activeFilter === 'residential'
-                      ? 'bg-[#FFBD00] text-[#1C1C1C] font-bold shadow-2xs'
-                      : 'text-[#363636] hover:text-[#1C1C1C] hover:bg-[#FEFBF3]'
-                  }`}
-                >
-                  Hộ gia đình
-                </button>
-                <button
-                  onClick={() => setActiveFilter('commercial')}
-                  className={`px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap shrink-0 ${
-                    activeFilter === 'commercial'
-                      ? 'bg-[#FFBD00] text-[#1C1C1C] font-bold shadow-2xs'
-                      : 'text-[#363636] hover:text-[#1C1C1C] hover:bg-[#FEFBF3]'
-                  }`}
-                >
-                  Nhà xưởng &amp; C&amp;I
-                </button>
-                <button
-                  onClick={() => setActiveFilter('hybrid')}
-                  className={`px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap shrink-0 ${
-                    activeFilter === 'hybrid'
-                      ? 'bg-[#FFBD00] text-[#1C1C1C] font-bold shadow-2xs'
-                      : 'text-[#363636] hover:text-[#1C1C1C] hover:bg-[#FEFBF3]'
-                  }`}
-                >
-                  Lưu trữ Hybrid
-                </button>
-                <button
-                  onClick={() => setActiveFilter('lighting')}
-                  className={`px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap shrink-0 ${
-                    activeFilter === 'lighting'
-                      ? 'bg-[#FFBD00] text-[#1C1C1C] font-bold shadow-2xs'
-                      : 'text-[#363636] hover:text-[#1C1C1C] hover:bg-[#FEFBF3]'
-                  }`}
-                >
-                  Chiếu sáng năng lượng
-                </button>
-              </div>
-            </div>
-          </div>
-        </ScrollReveal>
-
-        {/* Admin Inline Add / Edit Project Form */}
-        {renderAdminProjectForm()}
-
-        {/* Projects Grid with Apple Frosted Glass Bubble Effect (identical to Product Cards) */}
-        <div className="relative">
-          {/* Soft Ambient Light Blobs behind Project Cards so Apple Frosted Glass refracts warm SolaX depth */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-4 -inset-y-6 -z-10 overflow-hidden rounded-[2.5rem]"
-          >
-            <div className="absolute -top-12 left-10 w-80 h-80 rounded-full bg-[#FFBD00]/16 blur-3xl" />
-            <div className="absolute top-1/3 right-8 w-96 h-96 rounded-full bg-[#FF7C00]/10 blur-3xl" />
-            <div className="absolute bottom-6 left-1/3 w-80 h-80 rounded-full bg-[#FFF2D0]/75 blur-3xl" />
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight uppercase">
+              COMBO LẮP ĐẶT <span className="text-amber-600">ĐIỆN MẶT TRỜI</span>
+            </h2>
+            <p className="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl">
+              Các gói Combo kết hợp sẵn tấm pin, biến tần Inverter, pin lưu trữ Lithium và phụ kiện đồng bộ chính hãng tại Kho Đức Vinh Solar giúp bạn dễ dàng lựa chọn theo đúng nhu cầu sử dụng.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            {filteredProjects.map((project, idx) => {
-              const imgs = getProjectImages(project);
-              const activeIdx = cardImageIndexes[project.id] || 0;
-              const currentImg = imgs[activeIdx] || imgs[0];
-              const cardDelay = Math.min((idx % 2) * 0.08 + Math.floor(idx / 2) * 0.04, 0.22);
+          {/* Filter Pills + Admin Add Button */}
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: 'all', label: 'Tất cả Combo', icon: <Sun className="w-3.5 h-3.5" /> },
+              { id: 'residential', label: 'Hộ gia đình', icon: <Home className="w-3.5 h-3.5" /> },
+              { id: 'hybrid', label: 'Lưu trữ Hybrid', icon: <Zap className="w-3.5 h-3.5" /> },
+              { id: 'commercial', label: 'Nhà xưởng & C&I', icon: <Building2 className="w-3.5 h-3.5" /> },
+              { id: 'lighting', label: 'Chiếu sáng Solar', icon: <ShieldCheck className="w-3.5 h-3.5" /> }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveType(tab.id)}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  activeType === tab.id
+                    ? 'bg-slate-900 text-amber-400 shadow-sm'
+                    : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80'
+                }`}
+              >
+                {tab.icon}
+                {tab.label}
+              </button>
+            ))}
 
-              return (
-                <motion.div
-                  key={project.id}
-                  initial={{ opacity: 0, y: 24, scale: 0.98 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, amount: 0.08 }}
-                  transition={{ duration: 0.56, delay: cardDelay, ease: EXPO_EASE }}
-                  whileHover={{ y: -6 }}
-                  whileTap={{ scale: 0.99 }}
-                  onClick={() => handleOpenProject(project, activeIdx)}
-                  className="apple-glass-card group rounded-[2rem] sm:rounded-[2.15rem] p-3 sm:p-3.5 flex flex-col justify-between overflow-hidden min-w-0 cursor-pointer"
-                >
-                  <div className="min-w-0">
-                    {/* Apple Frosted Inner Showcase Banner / Multi-Image Gallery for Project */}
-                    <div className="apple-glass-inner h-56 sm:h-64 rounded-[1.5rem] sm:rounded-[1.65rem] bg-gradient-to-br from-[#FEFBF3] via-[#FAF5EA] to-[#FFF2D0] relative overflow-hidden">
-                      {currentImg ? (
-                        <>
-                          <img
-                            src={currentImg}
-                            alt={toSentenceCase(project.title)}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#1C1C1C]/80 via-[#1C1C1C]/25 to-transparent pointer-events-none" />
-                        </>
-                      ) : (
-                        <div className="absolute inset-0 opacity-30 bg-[radial-gradient(#FF7C00_1px,transparent_1px)] [background-size:16px_16px]" />
-                      )}
+            {isAdminEditMode && (
+              <button
+                type="button"
+                onClick={handleOpenAddForm}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black shadow-md cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                + Thêm gói Combo mới
+              </button>
+            )}
+          </div>
+        </div>
 
-                      {/* Prev / Next Gallery Controls on Card if multiple images */}
-                      {imgs.length > 1 && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setCardImgIdx(
-                                project.id,
-                                activeIdx === 0 ? imgs.length - 1 : activeIdx - 1
-                              );
-                            }}
-                            className="apple-glass-pill absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full text-[#1C1C1C] flex items-center justify-center"
-                            title="Ảnh trước"
-                          >
-                            <ChevronLeft className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setCardImgIdx(
-                                project.id,
-                                activeIdx === imgs.length - 1 ? 0 : activeIdx + 1
-                              );
-                            }}
-                            className="apple-glass-pill absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full text-[#1C1C1C] flex items-center justify-center"
-                            title="Ảnh tiếp theo"
-                          >
-                            <ChevronRight className="w-4 h-4" />
-                          </button>
-                        </>
-                      )}
+        {/* Admin Inline Add/Edit Combo Form */}
+        {renderAdminComboForm()}
 
-                      <div className="p-4 sm:p-5 h-full flex flex-col justify-between relative z-10 pointer-events-none">
-                        <div className="flex flex-wrap items-start justify-between gap-1.5">
-                          <span className="px-3 py-1 rounded-full bg-[#FFBD00] text-[#1C1C1C] text-[11px] sm:text-xs font-extrabold max-w-full truncate shadow-2xs">
-                            Công suất: {project.capacity}
-                          </span>
+        {/* Combo Cards Grid */}
+        <div className="grid md:grid-cols-2 gap-6 lg:gap-8">
+          {filteredProjects.map((project) => {
+            const galleryCount = Array.isArray(project.images)
+              ? project.images.filter(Boolean).length
+              : project.imageUrl
+              ? 1
+              : 0;
 
-                          <div className="flex flex-wrap items-center gap-1.5 pointer-events-auto">
-                            {imgs.length > 0 && (
-                              <span className="apple-glass-pill px-2.5 py-1 rounded-full text-[#1C1C1C] text-[11px] font-semibold flex items-center gap-1">
-                                <ImageIcon className="w-3 h-3 text-[#FF7C00] shrink-0" />
-                                <span>
-                                  {imgs.length > 1 ? `${activeIdx + 1}/${imgs.length}` : 'Ảnh'}
-                                </span>
-                              </span>
-                            )}
-                            <span className="apple-glass-pill text-[11px] text-[#363636] flex items-center gap-1 font-mono px-2.5 py-1 rounded-full">
-                              <Calendar className="w-3 h-3 text-[#FF7C00] shrink-0" />
-                              <span className="truncate">{project.completionDate}</span>
-                            </span>
-                          </div>
-                        </div>
+            const comboItems = (project.comboProducts || []).map((cp) => ({
+              selection: cp,
+              product: productMap.get(cp.productId)
+            }));
 
-                        <div className="min-w-0">
-                          <div
-                            className={`flex items-center gap-1 text-xs mb-1 min-w-0 ${
-                              currentImg ? 'text-white' : 'text-[#747474]'
-                            }`}
-                          >
-                            <MapPin
-                              className={`w-3.5 h-3.5 shrink-0 ${
-                                currentImg ? 'text-[#FFBD00]' : 'text-[#FF7C00]'
-                              }`}
-                            />
-                            <span className="truncate">{project.location}</span>
-                          </div>
-                          <h3
-                            className={`text-base sm:text-xl font-bold font-heading line-clamp-2 break-words transition-colors ${
-                              currentImg
-                                ? 'text-white group-hover:text-[#FFBD00]'
-                                : 'text-[#1C1C1C] group-hover:text-[#FF7C00]'
-                            }`}
-                          >
-                            {toSentenceCase(project.title)}
-                          </h3>
-                        </div>
-                      </div>
+            return (
+              <div
+                key={project.id}
+                onClick={() => openProjectPage(project)}
+                className="apple-glass-card rounded-3xl overflow-hidden transition-all duration-300 group flex flex-col relative cursor-pointer"
+              >
+                {/* Admin Quick Edit/Delete Overlay */}
+                {isAdminEditMode && (
+                  <div
+                    className="absolute bottom-4 right-4 z-30 flex items-center gap-1.5 bg-slate-900/90 backdrop-blur-md p-1.5 rounded-xl border border-amber-400/40 shadow-lg"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      onClick={(e) => handleOpenEditForm(project, e)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer"
+                      title="Sửa gói Combo"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      Sửa Combo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteProject(project.id);
+                      }}
+                      className="p-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white cursor-pointer"
+                      title="Xóa gói Combo"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+
+                {/* Visual Header */}
+                <div className="h-56 sm:h-64 relative overflow-hidden">
+                  <ProjectIllustration
+                    type={project.svgType}
+                    imageUrl={project.imageUrl}
+                    images={project.images}
+                    title={project.title}
+                  />
+                  <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2 z-10 pointer-events-none">
+                    <span className="px-3 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold border border-white/15 uppercase">
+                      {getCategoryLabel(project.category)}
+                    </span>
+                    {galleryCount > 1 && (
+                      <span className="px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-amber-300 text-xs font-bold border border-white/15 flex items-center gap-1">
+                        <Images className="w-3.5 h-3.5" />
+                        {galleryCount} ảnh
+                      </span>
+                    )}
+                  </div>
+                  <div className="absolute top-4 right-4 z-10 pointer-events-none">
+                    <span className="px-3.5 py-1.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black flex items-center gap-1 shadow-lg">
+                      <Zap className="w-3.5 h-3.5" />
+                      {project.capacity}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Content Body */}
+                <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mb-2.5">
+                      <span className="flex items-center gap-1 font-medium">
+                        <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                        {project.location}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        {project.completionDate}
+                      </span>
                     </div>
 
-                    {/* Thumbnail strip under Project banner when multiple photos exist */}
-                    {imgs.length > 1 && (
-                      <div
-                        className="px-3 sm:px-5 pt-3 flex items-center gap-2 overflow-x-auto"
-                        onClick={(e) => e.stopPropagation()}
+                    <h3 className="text-lg sm:text-xl font-black text-slate-900 mb-3 group-hover:text-amber-600 transition-colors">
+                      <a
+                        href={buildProjectPath(project)}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+                          e.preventDefault();
+                        }}
+                        className="hover:underline"
                       >
-                        {imgs.map((imgUrl, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setCardImgIdx(project.id, idx);
-                            }}
-                            className={`w-14 h-10 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${
-                              activeIdx === idx
-                                ? 'border-[#FFBD00] ring-2 ring-[#FFBD00]/40 opacity-100'
-                                : 'border-white/80 opacity-65 hover:opacity-100'
-                            }`}
+                        {project.title}
+                      </a>
+                    </h3>
+
+                    <p className="text-sm text-slate-600 leading-relaxed mb-5 line-clamp-2">
+                      {project.description}
+                    </p>
+
+                    {/* Highlighted Saving Box */}
+                    <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/70 flex items-center gap-3 mb-5">
+                      <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                        <TrendingDown className="w-5 h-5 text-emerald-600" />
+                      </div>
+                      <div>
+                        <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block">
+                          HIỆU QUẢ TIẾT KIỆM ĐIỆN
+                        </span>
+                        <span className="text-xs sm:text-sm font-black text-emerald-950">
+                          {project.estimatedSaving}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Selected Products in Combo Preview */}
+                  <div className="pt-4 border-t border-slate-100">
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2.5">
+                      CẤU HÌNH SẢN PHẨM TRONG COMBO:
+                    </span>
+
+                    {comboItems.length > 0 ? (
+                      <div className="space-y-2 mb-3">
+                        {comboItems.map(({ selection, product }) => (
+                          <div
+                            key={selection.productId}
+                            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs"
                           >
-                            <img
-                              src={imgUrl}
-                              alt={`${toSentenceCase(project.title)} - ảnh ${idx + 1}`}
-                              className="w-full h-full object-cover"
-                            />
-                          </button>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-black shrink-0">
+                                {selection.quantity} {product?.unit || 'cái'}
+                              </span>
+                              <span className="font-bold text-slate-900 truncate">
+                                {product ? product.name : `Thiết bị (${selection.productId})`}
+                              </span>
+                            </div>
+                            {product?.brand && (
+                              <span className="text-[11px] font-semibold text-slate-500 shrink-0">
+                                {product.brand}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="grid sm:grid-cols-2 gap-2">
+                        {(project.keyEquipment || []).map((eq, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-start gap-1.5 text-xs text-slate-700 font-medium"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
+                            <span className="line-clamp-1">{eq}</span>
+                          </div>
                         ))}
                       </div>
                     )}
 
-                    {/* Content Details */}
-                    <div className="p-3 sm:p-5 min-w-0">
-                      {/* Estimated saving callout in Apple Frosted Inner Pill */}
-                      <div className="p-3 sm:p-3.5 rounded-2xl apple-glass-inner mb-3.5 sm:mb-4">
-                        <div className="text-[11px] font-bold text-[#1C1C1C] uppercase tracking-wide">
-                          HIỆU QUẢ SINH ĐIỆN &amp; TIẾT KIỆM:
-                        </div>
-                        <div className="text-xs font-bold text-[#FF7C00] mt-0.5 break-words">
-                          {project.estimatedSaving}
-                        </div>
-                      </div>
-
-                      <p className="text-xs text-[#747474] leading-relaxed mb-4 break-words line-clamp-3">
-                        {project.description}
-                      </p>
-
-                      {/* Key Equipment Tag List */}
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-[#1C1C1C] mb-2">
-                          Thiết bị chính sử dụng trong dự án:
-                        </div>
-                        <ul className="space-y-1.5 text-xs text-[#363636]">
-                          {(Array.isArray(project.keyEquipment) ? project.keyEquipment : []).map(
-                            (eq, idx) => (
-                              <li key={idx} className="flex items-start gap-2 min-w-0">
-                                <CheckCircle className="w-3.5 h-3.5 text-[#FF7C00] shrink-0 mt-0.5" />
-                                <span className="break-words min-w-0">{eq}</span>
-                              </li>
-                            )
-                          )}
-                        </ul>
-                      </div>
+                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                      <span className="text-xs font-bold text-amber-600 group-hover:text-amber-700 flex items-center gap-1">
+                        Xem chi tiết Combo &amp; danh sách thiết bị &rarr;
+                      </span>
                     </div>
                   </div>
-
-                  {/* Bottom Consultation CTA + Admin Controls */}
-                  <div className="px-3 sm:px-4 py-3 border-t border-black/6 flex flex-wrap items-center justify-between gap-2 min-w-0">
-                    {isAdmin ? (
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={(e) => handleOpenEditProject(project, e)}
-                          className="apple-glass-pill px-3 py-1.5 text-xs font-bold text-[#1C1C1C] rounded-full flex items-center gap-1"
-                        >
-                          <Edit2 className="w-3.5 h-3.5 shrink-0 text-[#FF7C00]" />
-                          <span>Sửa / thêm ảnh</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => handleDeleteProject(project, e)}
-                          className="px-3 py-1.5 text-xs font-bold text-rose-700 bg-rose-50/90 hover:bg-rose-100 border border-rose-200 rounded-full transition-colors flex items-center gap-1"
-                        >
-                          <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                          <span>Xóa</span>
-                        </button>
-                      </div>
-                    ) : (
-                      <span className="text-xs text-[#747474]">Ấn vào để xem toàn màn hình</span>
-                    )}
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleOpenProject(project, activeIdx);
-                        }}
-                        className="apple-glass-pill px-3.5 py-1.5 text-xs font-bold text-[#1C1C1C] group-hover:bg-[#FFBD00] group-hover:border-[#FFBD00] rounded-full flex items-center gap-1 transition-all"
-                      >
-                        <Eye className="w-3.5 h-3.5 text-[#FF7C00] group-hover:text-[#1C1C1C]" />
-                        <span>Xem chi tiết</span>
-                      </button>
-                      <a
-                        href={`https://zalo.me/${companyInfo.hotlineZalo}?text=${encodeURIComponent(
-                          'Tôi muốn tư vấn giải pháp tương tự dự án: ' + toSentenceCase(project.title)
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="px-4 py-1.5 text-xs font-bold bg-[#FFBD00] hover:bg-[#FF7C00] text-[#1C1C1C] hover:text-white rounded-full flex items-center gap-1.5 transition-colors shadow-2xs"
-                      >
-                        <Phone className="w-3.5 h-3.5" />
-                        <span>Liên hệ Zalo</span>
-                      </a>
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

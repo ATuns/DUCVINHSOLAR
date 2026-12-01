@@ -65,7 +65,7 @@ export const Footer: React.FC = () => {
                     onClick={() => navigateToPage('projects')}
                     className="text-[#363636] hover:text-[#FF7C00] transition-colors font-semibold"
                   >
-                    Dự án tiêu biểu
+                    Combo lắp đặt
                   </button>
                 </li>
                 <li>

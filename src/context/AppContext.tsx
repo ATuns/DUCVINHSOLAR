@@ -274,7 +274,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           id: proj?.id || `proj-${idx}`,
           imageUrl: imgs[0] || proj?.imageUrl,
           images: imgs,
-          keyEquipment: Array.isArray(proj?.keyEquipment) ? proj.keyEquipment : []
+          keyEquipment: Array.isArray(proj?.keyEquipment) ? proj.keyEquipment : [],
+          comboProducts: Array.isArray(proj?.comboProducts) ? proj.comboProducts : []
         };
       });
     } catch {
@@ -1491,17 +1492,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   };
 
-  // Project Operations
+  // Combo / Project Operations
   const addProject = (projData: Omit<ProjectItem, 'id'>) => {
     const cleanImages = Array.isArray(projData.images)
       ? projData.images.filter(Boolean)
       : projData.imageUrl
       ? [projData.imageUrl]
       : [];
+    const cleanComboProducts = Array.isArray(projData.comboProducts)
+      ? projData.comboProducts
+          .filter((cp) => cp && typeof cp.productId === 'string' && cp.productId.trim())
+          .map((cp) => ({
+            productId: cp.productId.trim(),
+            quantity: Math.max(1, Number(cp.quantity) || 1)
+          }))
+      : [];
     const newProj: ProjectItem = {
       ...projData,
       images: cleanImages,
       imageUrl: cleanImages[0] || projData.imageUrl,
+      comboProducts: cleanComboProducts,
       id: `proj-${Date.now()}`
     };
     setProjects((prev) => [newProj, ...prev]);
@@ -1521,11 +1531,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         : []
       : existingProj.images || (existingProj.imageUrl ? [existingProj.imageUrl] : []);
 
+    const nextComboProducts = Array.isArray(updates.comboProducts)
+      ? updates.comboProducts
+          .filter((cp) => cp && typeof cp.productId === 'string' && cp.productId.trim())
+          .map((cp) => ({
+            productId: cp.productId.trim(),
+            quantity: Math.max(1, Number(cp.quantity) || 1)
+          }))
+      : existingProj.comboProducts || [];
+
     const updatedProj: ProjectItem = {
       ...existingProj,
       ...updates,
       images: nextImages,
-      imageUrl: nextImages[0] || undefined
+      imageUrl: nextImages[0] || undefined,
+      comboProducts: nextComboProducts
     };
 
     setProjects((prev) => prev.map((p) => (p.id === id ? updatedProj : p)));
@@ -1537,9 +1557,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const deleteProject = (id: string, onConfirmed?: () => void) => {
     const target = projects.find((p) => p.id === id);
-    const projLabel = target ? `"${target.title}"` : 'dự án này';
+    const projLabel = target ? `"${target.title}"` : 'gói combo này';
     requestConfirm(
-      `Bạn chắc chắn muốn xóa dự án ${projLabel} hay không?`,
+      `Bạn chắc chắn muốn xóa gói combo ${projLabel} hay không?`,
       async () => {
         setProjects((prev) => prev.filter((p) => p.id !== id));
         setSelectedProject((prevSelected) =>

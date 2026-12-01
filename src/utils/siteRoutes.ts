@@ -40,12 +40,12 @@ export const MAIN_SITE_ROUTES: Record<SitePageType, RouteMetaInfo> = {
   },
   projects: {
     page: 'projects',
-    path: '/du-an-tieu-bieu',
-    label: 'Dự Án Tiêu Biểu',
-    shortLabel: 'Dự Án Tiêu Biểu',
-    title: 'Dự Án Điện Mặt Trời Tiêu Biểu – Hộ Gia Đình, Biệt Thự & Nhà Xưởng | Đức Vinh Solar',
+    path: '/combo-lap-dat',
+    label: 'Combo Lắp Đặt',
+    shortLabel: 'Combo Lắp Đặt',
+    title: 'Combo Lắp Đặt Điện Năng Lượng Mặt Trời Trọn Gói – Hộ Gia Đình & Doanh Nghiệp | Đức Vinh Solar',
     description:
-      'Các công trình và dự án điện năng lượng mặt trời áp mái, hệ thống lưu trữ Hybrid tiêu biểu do đội ngũ kỹ sư Đức Vinh Solar thiết kế và thi công.'
+      'Các gói Combo lắp đặt điện năng lượng mặt trời hòa lưới, hệ thống lưu trữ Hybrid trọn gói thiết bị chính hãng tại Đức Vinh Solar.'
   },
   blog: {
     page: 'blog',
@@ -276,11 +276,11 @@ export function getProjectSlug(project: { id: string; title?: string }): string 
 }
 
 /**
- * Build canonical path for a specific project page
+ * Build canonical path for a specific combo / project page
  */
 export function buildProjectPath(project: { id: string; title?: string }): string {
   const slug = getProjectSlug(project);
-  return slug ? `/du-an-tieu-bieu/${slug}` : '/du-an-tieu-bieu';
+  return slug ? `/combo-lap-dat/${slug}` : '/combo-lap-dat';
 }
 
 /**
@@ -396,8 +396,15 @@ export function parseSiteLocation(pathname: string, search: string = ''): Parsed
     };
   }
 
-  // 3. Projects Page & Individual Project Page (/du-an-tieu-bieu, /du-an-tieu-bieu/:projectSlug)
-  if (first === 'du-an-tieu-bieu' || first === 'du-an' || first === 'cong-trinh') {
+  // 3. Combo Installation Page & Individual Combo Page (/combo-lap-dat, /combo-lap-dat/:comboSlug)
+  if (
+    first === 'combo-lap-dat' ||
+    first === 'combo' ||
+    first === 'combo-solar' ||
+    first === 'du-an-tieu-bieu' ||
+    first === 'du-an' ||
+    first === 'cong-trinh'
+  ) {
     return {
       page: 'projects',
       projectSlug: segments[1] || undefined
