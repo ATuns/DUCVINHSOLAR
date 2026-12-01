@@ -2549,20 +2549,7 @@ export const AdminModal: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                          <div>
-                            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                              Công Suất / Cấu Hình
-                            </label>
-                            <input
-                              type="text"
-                              value={projCapacity}
-                              onChange={(e) => setProjCapacity(e.target.value)}
-                              placeholder="VD: 6 kWp + Pin 5.12kWh"
-                              className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 rounded-md"
-                            />
-                          </div>
-
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1">
                               Đối Tượng Phù Hợp / Giá
@@ -3004,10 +2991,6 @@ export const AdminModal: React.FC = () => {
                                     {proj.title}
                                   </div>
                                   <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
-                                    <span className="font-semibold text-sky-700 dark:text-sky-300">
-                                      Cấu hình: {proj.capacity}
-                                    </span>
-                                    <span>·</span>
                                     <span className="font-semibold text-amber-700">
                                       {prodCount} sản phẩm trong Combo
                                     </span>
