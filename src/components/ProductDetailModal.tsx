@@ -219,9 +219,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       }))
                     }
                   />
-                  <span className="pointer-events-none absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-white/90 border border-[#DEDEDE] text-[#1C1C1C] text-[11px] font-bold inline-flex items-center gap-1.5 shadow-2xs">
-                    <ZoomIn className="w-3.5 h-3.5 text-[#FF7C00]" />
-                    <span>Nhấp để phóng to</span>
+                  <span
+                    title="Phóng to ảnh"
+                    className="pointer-events-none absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white/90 border border-[#DEDEDE] text-[#1C1C1C] flex items-center justify-center shadow-2xs"
+                  >
+                    <ZoomIn className="w-4 h-4 text-[#FF7C00]" />
                   </span>
                 </>
               ) : (

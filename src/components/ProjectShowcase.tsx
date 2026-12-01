@@ -4,7 +4,6 @@ import {
   MapPin,
   Zap,
   Calendar,
-  TrendingDown,
   CheckCircle2,
   Building2,
   Home,
@@ -61,14 +60,24 @@ export const ProjectIllustration: React.FC<{
     const currentSrc = gallery[safeIdx] || validGallery[0];
 
     return (
-      <div className="w-full h-full relative bg-slate-900 overflow-hidden group/projimg">
+      <div className="w-full h-full relative bg-slate-900 overflow-hidden group/projimg flex items-center justify-center">
+        {/* Blurred ambient background image (~30% soft blur) */}
+        <img
+          src={currentSrc}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center scale-105 blur-[5px] opacity-75 pointer-events-none select-none"
+        />
+        <div className="absolute inset-0 bg-slate-950/15 pointer-events-none" />
+
+        {/* Foreground full image fitted neatly inside the frame */}
         <img
           src={currentSrc}
           alt={title || 'Hình ảnh combo lắp đặt Đức Vinh Solar'}
-          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+          className="relative z-10 w-full h-full object-contain object-center p-1.5 transition-transform duration-500 group-hover:scale-[1.02]"
           onError={() => setFailedSet((prev) => ({ ...prev, [safeIdx]: true }))}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent pointer-events-none z-10" />
 
         {enableCarousel && gallery.length > 1 && (
           <>
@@ -506,18 +515,6 @@ export const ProjectShowcase: React.FC = () => {
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:outline-none"
             />
           </div>
-          <div className="sm:col-span-2 lg:col-span-3">
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Hiệu quả tiết kiệm điện hàng tháng
-            </label>
-            <input
-              type="text"
-              value={projSaving}
-              onChange={(e) => setProjSaving(e.target.value)}
-              placeholder="VD: Giảm 70 - 85% hóa đơn tiền điện (~2.5 - 3.5 triệu VNĐ/tháng)"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:outline-none"
-            />
-          </div>
 
           {/* INTERACTIVE PRODUCT SELECTOR FOR COMBO */}
           <div className="sm:col-span-2 lg:col-span-3 bg-amber-50/60 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 space-y-4">
@@ -854,16 +851,26 @@ export const ProjectShowcase: React.FC = () => {
                 onClick={() => {
                   if (gallery.length > 0) setIsZoomOpen(true);
                 }}
-                className={`relative h-72 sm:h-[420px] lg:h-[480px] w-full overflow-hidden ${
+                className={`relative h-72 sm:h-[420px] lg:h-[480px] w-full overflow-hidden flex items-center justify-center ${
                   gallery.length > 0 ? 'cursor-zoom-in group/heroimg' : ''
                 }`}
               >
                 {gallery.length > 0 ? (
                   <>
+                    {/* Blurred ambient background image (~30% soft blur) */}
+                    <img
+                      src={currentImage}
+                      alt=""
+                      aria-hidden="true"
+                      className="absolute inset-0 w-full h-full object-cover object-center scale-105 blur-[6px] opacity-75 pointer-events-none select-none"
+                    />
+                    <div className="absolute inset-0 bg-slate-950/15 pointer-events-none" />
+
+                    {/* Foreground full image fitted cleanly inside frame */}
                     <img
                       src={currentImage}
                       alt={selectedProject.title}
-                      className="w-full h-full object-contain sm:object-cover object-center bg-slate-950 transition-transform duration-500 group-hover/heroimg:scale-[1.02]"
+                      className="relative z-10 w-full h-full object-contain object-center p-2 sm:p-4 transition-transform duration-500 group-hover/heroimg:scale-[1.01]"
                     />
                     <button
                       type="button"
@@ -871,10 +878,11 @@ export const ProjectShowcase: React.FC = () => {
                         e.stopPropagation();
                         setIsZoomOpen(true);
                       }}
-                      className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-bold backdrop-blur-md border border-white/15 shadow-lg cursor-pointer"
+                      title="Phóng to ảnh"
+                      aria-label="Phóng to ảnh"
+                      className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white flex items-center justify-center backdrop-blur-md border border-white/15 shadow-lg cursor-pointer transition-all"
                     >
                       <ZoomIn className="w-4 h-4 text-amber-400" />
-                      Phóng to ảnh
                     </button>
                   </>
                 ) : (
@@ -961,7 +969,7 @@ export const ProjectShowcase: React.FC = () => {
               </h1>
 
               {/* Key Metrics Row */}
-              <div className="grid sm:grid-cols-3 gap-4 mb-8">
+              <div className="grid sm:grid-cols-2 gap-4 mb-8">
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
                   <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
                     <MapPin className="w-5 h-5 text-amber-600" />
@@ -986,20 +994,6 @@ export const ProjectShowcase: React.FC = () => {
                     </span>
                     <span className="text-sm font-bold text-slate-900">
                       {selectedProject.completionDate}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                    <TrendingDown className="w-5 h-5 text-emerald-700" />
-                  </div>
-                  <div>
-                    <span className="text-xs text-emerald-700 block font-bold uppercase tracking-wider">
-                      HIỆU QUẢ TIẾT KIỆM ĐIỆN
-                    </span>
-                    <span className="text-sm font-black text-emerald-950">
-                      {selectedProject.estimatedSaving}
                     </span>
                   </div>
                 </div>
@@ -1425,21 +1419,6 @@ export const ProjectShowcase: React.FC = () => {
                     <p className="text-sm text-slate-600 leading-relaxed mb-5 line-clamp-2">
                       {project.description}
                     </p>
-
-                    {/* Highlighted Saving Box */}
-                    <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/70 flex items-center gap-3 mb-5">
-                      <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                        <TrendingDown className="w-5 h-5 text-emerald-600" />
-                      </div>
-                      <div>
-                        <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block">
-                          HIỆU QUẢ TIẾT KIỆM ĐIỆN
-                        </span>
-                        <span className="text-xs sm:text-sm font-black text-emerald-950">
-                          {project.estimatedSaving}
-                        </span>
-                      </div>
-                    </div>
                   </div>
 
                   {/* Selected Products in Combo Preview */}
